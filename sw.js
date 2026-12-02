@@ -1,5 +1,5 @@
 /* 한빛성경 서비스 워커 — 새로 배포하면 다음에 열 때 자동으로 새 화면 */
-const CACHE = 'hanbit-pwa-v1.57';
+const CACHE = 'hanbit-pwa-v1.58';
 const FILES = ['./', './index.html', './manifest.json',
                './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
