@@ -1,10 +1,13 @@
 /* 한빛성경 서비스 워커 — 새로 배포하면 다음에 열 때 자동으로 새 화면 */
 const CACHE = 'hanbit-pwa-v1.56';
 const FILES = ['./', './index.html', './manifest.json',
-               './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+               './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // 파일 하나가 없어도(404) 설치가 실패하지 않게 — 있는 것만 캐시에 담는다
+  e.waitUntil(caches.open(CACHE)
+    .then(c => Promise.all(FILES.map(f => c.add(new Request(f)).catch(() => null))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
