@@ -431,6 +431,13 @@ svg{display:block}
 .sec-head .sec-links{display:flex; align-items:center; gap:2px; flex:none}
 .sec-head button.link{background:none; border:0; font-family:inherit; cursor:pointer; line-height:1.4}
 /* 교회 소식 '더 보기' */
+/* 통독 계획 — 오늘 분량 카드의 진도 안내 */
+.plan-pace{font-size:11px; font-weight:700; margin-top:5px; color:var(--green, #3f7a52)}
+.plan-pace.late{color:var(--gold)}
+/* 설교 목록의 '노트' 표시 */
+.sermon-note-badge{display:inline-flex; align-items:center; gap:3px; margin-left:6px; padding:1px 7px;
+  border-radius:999px; background:var(--gold-soft); color:var(--gold); font-size:10px; font-weight:800;
+  border:0; font-family:inherit; vertical-align:1px}
 /* 이어서 읽기 — 홈에서 지난번 읽던 곳으로 한 번에 */
 .resume-row{display:flex; align-items:center; gap:10px; width:100%; margin-top:10px; padding:11px 14px;
   background:var(--surface); border:1px solid var(--line); border-radius:14px; text-align:left; color:var(--text)}
@@ -2150,7 +2157,7 @@ body.sheet-open .toast{bottom:auto; top:max(72px, env(safe-area-inset-top, 0px) 
         <footer class="home-footer">
           <div>성경 본문 · 개역한글 (1961, 대한성서공회)</div>
           <div>논산한빛교회 · 충남 논산시 체육로 74 · 041-736-1457</div>
-          <div class="foot-dim">Soli Deo Gloria ✦ 한빛성경 v1.63</div>
+          <div class="foot-dim">Soli Deo Gloria ✦ 한빛성경 v1.64</div>
         </footer>
       </div>
     </section>
@@ -3380,6 +3387,7 @@ const Speaker = {
     // 목록이 아직 비어 있으면 지금까지 골라 둔 음성을 그대로 둔다
     if (!vs.length) { return; }
     this._allVoices = vs;
+    this._dead = false; this._deadWarned = false; this._noStart = 0;   // 음성이 생기면 다시 시도
     const langOf = (v) => {
       const raw = String(v.lang || '').replace(/_/g, '-').toLowerCase();
       const head = raw.split('-')[0];
@@ -3453,6 +3461,12 @@ const Speaker = {
 
   speak(text, opts = {}) {
     if (!this.supported) { if (window.App) App.toast('이 브라우저는 음성 읽기를 지원하지 않아요'); return false; }
+    // 이 폰에서 소리가 나지 않는 것으로 확인되면 더 시도하지 않는다 (음성 목록이 채워지면 풀린다)
+    if (this._dead) {
+      if (!this._deadWarned) { this._deadWarned = true; if (window.App) App.toast('이 폰에서 읽어 줄 소리가 나지 않아요 — 폰 설정에서 음성을 확인해 주세요', 4500); }
+      this.stopPlayer();
+      return false;
+    }
     this.stop(true);
     this._manualStop = false;
     const my = ++this._seq;          // 이번 발화의 번호표
@@ -3491,10 +3505,28 @@ const Speaker = {
     const finish = () => {
       if (done) return; done = true;
       if (my !== this._seq) return;      // 취소되었거나 다른 발화로 바뀐 뒤 도착한 신호는 무시
+      /* ★ 이 폰이 소리를 내지 못하는 경우(음성 엔진 없음·음성 미설치)
+         시작 신호가 한 번도 없이 끝나는 일이 반복되면, 절을 빠르게 넘기며
+         '읽는 중'만 도는 것을 막고 한 번만 알려 준다. */
+      if (!this._started) {
+        this._noStart = (this._noStart || 0) + 1;
+        if (this._noStart >= 3) {
+          this._noStart = 0;
+          this._dead = true;
+          this.speaking = false;
+          this._pending = false;
+          this.stopPlayer();
+          if (window.App) App.toast('이 폰에서 읽어 줄 소리가 나지 않아요 — 폰 설정에서 음성을 확인해 주세요', 4500);
+          return;
+        }
+      } else {
+        this._noStart = 0;
+      }
       this.speaking = false;
       if (window.Ambient && Ambient.on) Ambient.duck(false);   // 찬양 볼륨 되돌림
       if (opts.onend) opts.onend();
     };
+    u.onstart = () => { this._started = true; };
     u.onend = finish;
     u.onerror = finish;
     this._u = u;
@@ -3535,6 +3567,7 @@ const Speaker = {
       start();
     };
     if (this.isIOS) fire(); else setTimeout(fire, 130);
+
     return true;
   },
 
@@ -5750,6 +5783,24 @@ const Plans = {
     return plan.done.length;
   },
 
+  /* 오늘까지 해야 할 날짜 수와 실제 완료 수 비교 (달력형만) */
+  pace(plan) {
+    const meta = this.meta(plan.type);
+    if (meta.mode !== 'calendar') return null;
+    const today = Math.min(this.dayIndex(plan), plan.counts.length - 1);
+    const expected = Math.max(0, today);           // 오늘(0부터) 전까지 = 마쳤어야 할 날 수
+    const done = plan.done.length;
+    return { expected, done, behind: Math.max(0, expected - done), ahead: Math.max(0, done - expected) };
+  },
+  paceText(plan) {
+    const p = this.pace(plan);
+    if (!p) return '';
+    if (p.behind >= 2) return `${p.behind}일 밀렸어요 · 오늘 분량까지 마치면 따라잡아요`;
+    if (p.behind === 1) return '하루 밀렸어요 · 오늘 분량을 마치면 다시 맞춰져요';
+    if (p.ahead >= 1) return `${p.ahead}일 앞서 가고 있어요 👏`;
+    return '잘 따라가고 있어요';
+  },
+
   progress(plan) {
     return Math.min(plan.done.length, plan.counts.length) / plan.counts.length;
   },
@@ -5838,6 +5889,7 @@ const Plans = {
               <div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.05em">오늘의 분량 · ${ti + 1}일차</div>
               <div style="font-size:14.5px;font-weight:800;margin-top:4px">${esc(this.rangeLabel(tChapters))}</div>
               <div style="font-size:11px;color:var(--faint);margin-top:2px">${tChapters.length}장</div>
+              ${this.pace(plan) ? `<div class="plan-pace ${this.pace(plan).behind >= 2 ? 'late' : ''}">${esc(this.paceText(plan))}</div>` : ''}
             </div>
             <div style="display:flex;gap:6px">
               <button class="icon-btn" id="planRead" title="읽기">
@@ -6164,15 +6216,27 @@ const Church = {
     let list = [];
     try { list = (window.Sermons && Sermons.list) ? Sermons.list() : SERMONS; } catch (e) { list = SERMONS; }
     if (!list || !list.length) list = SERMONS;
-    host.innerHTML = list.map(s => `
+    // 그 날짜에 쓴 설교 노트가 있으면 목록에서 바로 열 수 있게 표시
+    let notes = [];
+    try { notes = (window.SermonNotes ? SermonNotes.get() : []); } catch (e) { notes = []; }
+    const noteFor = (d) => {
+      const k = String(d || '').replace(/\./g, '-');
+      return notes.find(n => String(n.date || '').replace(/\./g, '-') === k) || null;
+    };
+    host.innerHTML = list.map(s => { const nt = noteFor(s.d); return `
         <a class="sermon press" href="https://www.youtube.com/watch?v=${s.id}" target="_blank" rel="noopener">
           <img class="sermon-thumb" src="https://i.ytimg.com/vi/${s.id}/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
           <div class="sermon-info">
-            <div class="sermon-t">${esc(s.t)}${s.mine ? '<span class="sermon-mine">내가 적음</span>' : ''}</div>
+            <div class="sermon-t">${esc(s.t)}${s.mine ? '<span class="sermon-mine">내가 적음</span>' : ''}${nt ? `<button class="sermon-note-badge" data-note="${nt.id}" aria-label="설교 노트 열기">노트</button>` : ''}</div>
             <div class="sermon-m">${s.ref ? esc(s.ref) + ' · ' : ''}${esc(s.d)} · 강신정 담임목사</div>
           </div>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M9 6l6 6-6 6"/></svg>
-        </a>`).join('');
+        </a>`; }).join('');
+    // '노트' 배지를 누르면 유튜브 대신 그 노트가 열린다
+    host.querySelectorAll('[data-note]').forEach(b => b.onclick = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (window.SermonNotes) SermonNotes.edit(b.dataset.note);
+    });
   }
 };
 window.Church = Church;
@@ -11899,7 +11963,8 @@ window.FaithCal = FaithCal;
    구간(장) 선택 · 속도 · 절 반복 · 화면 유지 · 진행 표시
    ============================================================ */
 const Listen = {
-  state: { b: 1, c: 1, v: 1, playing: false, done: 0, rate: 1, stopAt: 0 },
+  /* rate 는 '지난번에 고른 속도'에서 시작한다 (앱을 다시 열어도 유지) */
+  state: { b: 1, c: 1, v: 1, playing: false, done: 0, rate: (function () { try { return DB.read('listenRatePref', 1) || 1; } catch (e) { return 1; } })(), stopAt: 0 },
 
   /* 현재 설정 불러오기 */
   cfg() {
@@ -12146,6 +12211,7 @@ const Listen = {
       bd.querySelectorAll('[data-rate]').forEach(btn => btn.onclick = () => {
         const r = parseFloat(btn.dataset.rate);
         this.state.rate = r;
+        try { DB.saveNow('listenRatePref', r); } catch (e) { }   // 다음에도 이 속도로
         // Settings.listenRate 는 Speaker 가 이미 곱하므로 여기서 또 저장하면 속도가 두 번 곱해진다
         // (1.5 × 1.5 = 2.25배 → 숫자를 건너뛰어 '오'처럼 들림)
         bd.querySelectorAll('[data-rate]').forEach(x => x.classList.toggle('on', x === btn));
