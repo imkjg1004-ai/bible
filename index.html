@@ -894,12 +894,14 @@ svg{display:block}
 .mem-progress{text-align:center; font-size:11.5px; color:var(--text2); margin-top:12px}
 .mem-progress b{color:var(--gold); letter-spacing:2px}
 
-/* ---------- 빠른 실행 5칸 ---------- */
-.quick-grid{grid-template-columns:repeat(3,1fr)}
-.quick{padding:12px 4px 10px}
-.q-t{font-size:11.5px}
-/* 마지막 '전체 보기'는 남는 두 칸을 채워 빈자리가 생기지 않게 */
-.quick[data-quick="more"]{grid-column:span 2}
+/* ---------- 빠른 실행 4칸 ----------
+   '전체 보기'는 아래 탭(나의 신앙)에 이미 있어 뺐다 → 2×2로 크게 */
+.quick-grid{grid-template-columns:repeat(2,1fr); gap:10px}
+.quick{display:grid; grid-template-columns:34px 1fr; column-gap:10px; row-gap:0;
+  align-items:center; padding:13px 12px; text-align:left}
+.quick .q-ic{grid-row:span 2; width:34px; height:34px}
+.quick .q-t{font-size:13px; font-weight:750; justify-self:start}
+.quick .q-s{font-size:10.5px; justify-self:start; margin-top:1px}
 
 /* ---------- 말씀 코스 ---------- */
 .course-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:9px}
@@ -2068,10 +2070,6 @@ body.sheet-open .toast{bottom:auto; top:max(72px, env(safe-area-inset-top, 0px) 
           <button class="quick" data-quick="quiz">
             <span class="q-ic q-violet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></span>
             <span class="q-t">성경 퀴즈</span><span class="q-s">22문제</span>
-          </button>
-          <button class="quick" data-quick="more">
-            <span class="q-ic q-blue"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>
-            <span class="q-t">전체 보기</span><span class="q-s">나의 신앙</span>
           </button>
         </div>
 
@@ -3769,7 +3767,6 @@ const Home = {
       else if (q === 'bookinfo') BookInfo.openList();
       else if (q === 'faithcal') { if (window.FaithCal) FaithCal.open(); }
       else if (q === 'listen') { const p2 = Stats.getLastPos(); if (window.Listen) Listen.open(p2.b, p2.c, p2.v); }
-      else if (q === 'more') App.go('my');          // 홈에 다 넣지 않고 '나의 신앙'으로 모은다
     });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !document.getElementById('sheet').hidden) App.closeSheet();
