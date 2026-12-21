@@ -430,6 +430,12 @@ svg{display:block}
 /* 머리글 오른쪽 링크 두 개('제목 적기' + '더보기') */
 .sec-head .sec-links{display:flex; align-items:center; gap:2px; flex:none}
 .sec-head button.link{background:none; border:0; font-family:inherit; cursor:pointer; line-height:1.4}
+/* 홈 「바로가기 · 편집」 — 눌러서 고른다는 걸 알 수 있게 알약 모양으로 */
+.sec-head .link.edit-pill{display:inline-flex; align-items:center; gap:4px; padding:5px 11px; margin:-5px 0 -5px 0;
+  border:1px solid rgba(168,122,46,.34); border-radius:999px; background:rgba(168,122,46,.10); font-size:12px}
+.sec-head .link.edit-pill:active{background:rgba(168,122,46,.2)}
+.sec-head .link.edit-pill{position:relative}
+.sec-head .link.edit-pill::after{content:''; position:absolute; left:-6px; right:-6px; top:-8px; bottom:-8px}  /* 손가락 닿는 범위를 넓게 */
 /* 교회 소식 '더 보기' */
 /* 통독 계획 — 오늘 분량 카드의 진도 안내 */
 .plan-pace{font-size:11px; font-weight:700; margin-top:5px; color:var(--green, #3f7a52)}
@@ -1387,6 +1393,43 @@ svg{display:block}
 .dd-body span{font-size:10.5px; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 
 /* ---------- 찬양 콘티 ---------- */
+/* 홈 바로가기 — 홀수로 고르면 마지막 칸이 빈자리를 채운다 */
+.quick-grid > .quick:last-child:nth-child(odd){grid-column:1 / -1}
+
+/* 홈 바로가기 고르기 */
+.qp-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+.qp-item{display:flex; align-items:center; gap:8px; padding:10px 11px; min-height:44px; min-width:0;
+  background:var(--surface); border:1px solid var(--line); border-radius:12px; color:var(--text);
+  text-align:left; font-family:inherit}
+.qp-item.on{border-color:rgba(168,122,46,.5); background:var(--gold-soft)}
+.qp-ic{width:28px; height:28px; flex:none; border-radius:9px; display:flex; align-items:center; justify-content:center;
+  background:var(--surface2); color:var(--text2)}
+.qp-item.on .qp-ic{background:rgba(255,255,255,.55); color:var(--gold)}
+.qp-tt{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; text-align:left}
+.qp-t{font-size:12.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qp-s{font-size:10.5px; color:var(--text2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qp-ck{width:18px; height:18px; flex:none; border-radius:50%; border:1.5px solid var(--line2);
+  display:flex; align-items:center; justify-content:center; color:transparent}
+.qp-item.on .qp-ck{background:var(--gold); border-color:var(--gold); color:#fff}
+.qp-actions{position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:600px; z-index:2;
+  padding:10px 18px calc(14px + env(safe-area-inset-bottom));
+  background:var(--bg2); border-top:1px solid var(--line); box-shadow:0 -12px 26px rgba(0,0,0,.4)}
+.qp-spacer{height:76px}
+@media(max-width:340px){ .qp-grid{grid-template-columns:1fr} }
+
+/* 오늘 챙길 것 — 2열로 모아 홈 길이를 줄인다 */
+.home-cards{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:9px; margin-top:12px}
+.home-cards .worship-card{margin-top:0; padding:12px 12px; gap:9px; min-width:0}
+.home-cards .worship-card:last-child{grid-column:span 2}
+.home-cards .wc-ic{width:31px; height:31px; border-radius:10px}
+.home-cards .wc-ic svg{width:17px; height:17px}
+.home-cards .wc-txt{min-width:0}
+.home-cards .wc-txt b{font-size:12.5px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2;
+  -webkit-box-orient:vertical; overflow:hidden; word-break:keep-all}
+.home-cards .wc-txt span{font-size:10.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.home-cards .mi-arrow{display:none}
+.home-cards .wc-badge{display:none}
+
 .worship-card{display:flex; align-items:center; gap:11px; width:100%; margin-top:11px; padding:13px 15px;
   border-radius:var(--radius); text-align:left; color:var(--text);
   background:linear-gradient(120deg, rgba(125,170,248,.13), rgba(125,170,248,.02) 65%);
@@ -2053,26 +2096,12 @@ body.sheet-open .toast{bottom:auto; top:max(72px, env(safe-area-inset-top, 0px) 
         <!-- 절기 D-DAY -->
         <div class="ddays" id="ddays"></div>
 
-        <!-- 빠른 실행 -->
-        <div class="quick-grid">
-          <button class="quick" data-quick="people">
-            <span class="q-ic q-blue"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></span>
-            <span class="q-t">인물 사전</span><span class="q-s">18명</span>
-          </button>
-          <button class="quick" data-quick="maps">
-            <span class="q-ic q-green"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/></svg></span>
-            <span class="q-t">성경 지도</span><span class="q-s">여정 6곳</span>
-          </button>
-          <button class="quick" data-quick="memory">
-            <span class="q-ic q-violet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a4 4 0 0 0-4 4v1a3 3 0 0 0 0 6v1a4 4 0 0 0 8 0v-1a3 3 0 0 0 0-6V7a4 4 0 0 0-4-4z"/><path d="M12 6v12"/></svg></span>
-            <span class="q-t">말씀 암송</span><span class="q-s">3단계</span>
-          </button>
-          <button class="quick" data-quick="quiz">
-            <span class="q-ic q-violet"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></span>
-            <span class="q-t">성경 퀴즈</span><span class="q-s">22문제</span>
-          </button>
-        </div>
+        <!-- 빠른 실행 — 성도가 직접 고른다 -->
+        <div class="sec-head" style="margin-top:20px"><h2>바로가기</h2><button class="link edit-pill" id="btnQuickEdit" aria-label="홈 바로가기 고르기"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></svg>편집</button></div>
+        <div class="quick-grid" id="quickGrid"></div>
 
+        <!-- 오늘 챙길 것 — 2열로 모아 홈을 짧게 -->
+        <div class="home-cards">
         <!-- 이번 주 찬양 콘티 -->
         <button class="worship-card" id="worshipCard">
           <span class="wc-ic">
@@ -2134,15 +2163,7 @@ body.sheet-open .toast{bottom:auto; top:max(72px, env(safe-area-inset-top, 0px) 
           </span>
           <svg class="mi-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
         </button>
-
-        <!-- 말씀카드 배너 -->
-        <button class="banner" id="bannerCard">
-          <div class="banner-txt">
-            <div class="banner-t">오늘 받은 말씀, 예쁜 카드로</div>
-            <div class="banner-s">이미지로 만들어 가족·친구에게 전하세요</div>
-          </div>
-          <span class="banner-arrow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
-        </button>
+        </div>
 
         <!-- 교회 소식 -->
         <div class="sec-head"><h2>교회 소식</h2><button class="link" id="homeNewsMore">자세히</button></div>
@@ -2155,7 +2176,7 @@ body.sheet-open .toast{bottom:auto; top:max(72px, env(safe-area-inset-top, 0px) 
         <footer class="home-footer">
           <div>성경 본문 · 개역한글 (1961, 대한성서공회)</div>
           <div>논산한빛교회 · 충남 논산시 체육로 74 · 041-736-1457</div>
-          <div class="foot-dim">Soli Deo Gloria ✦ 한빛성경 v1.64</div>
+          <div class="foot-dim">Soli Deo Gloria ✦ 한빛성경 v1.65</div>
         </footer>
       </div>
     </section>
@@ -3687,7 +3708,35 @@ Speaker.init();
    ========================================================== */
 'use strict';
 
+/* ==========================================================
+   홈 '바로가기' — 성도가 원하는 칸을 골라 넣는다 (최대 6개)
+   ========================================================== */
+const QUICK_CATALOG = [
+  { id: 'feed', t: '성경 읽기', cls: 'q-blue', sub: () => '지난번 이어서', ic: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/>' },
+  { id: 'search', t: '말씀 찾기', cls: 'q-gold', sub: () => '단어·구절', ic: '<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4-4"/>' },
+  { id: 'qt', t: '오늘의 QT', cls: 'q-gold', sub: () => { try { return QT.done(todayKey()) ? '완료 ✓' : '묵상 시작'; } catch (e) { return '묵상'; } }, ic: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="m9 8 1.6 1.6L14 6.2"/>' },
+  { id: 'prayer', t: '기도노트', cls: 'q-rose', sub: () => { try { const n = Prayers.pendingCount(); return n ? n + '개 기도 중' : '기도 적기'; } catch (e) { return '기도'; } }, ic: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>' },
+  { id: 'gratitude', t: '감사 일기', cls: 'q-rose', sub: () => { try { return '오늘 ' + Gratitude.todayItems().filter(Boolean).length + '가지'; } catch (e) { return '감사 적기'; } }, ic: '<path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="3"/>' },
+  { id: 'plan', t: '통독표', cls: 'q-green', sub: () => { try { const p = Plans.active(); return p ? Math.round(Plans.progress(p) * 100) + '% 진행' : '1년·90일·30일'; } catch (e) { return '통독'; } }, ic: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>' },
+  { id: 'memory', t: '말씀 암송', cls: 'q-violet', sub: () => '3단계', ic: '<path d="M12 3a4 4 0 0 0-4 4v1a3 3 0 0 0 0 6v1a4 4 0 0 0 8 0v-1a3 3 0 0 0 0-6V7a4 4 0 0 0-4-4z"/><path d="M12 6v12"/>' },
+  { id: 'quiz', t: '성경 퀴즈', cls: 'q-violet', sub: () => { try { return QUIZ_QUESTIONS.length + '문제'; } catch (e) { return '퀴즈'; } }, ic: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6"/>' },
+  { id: 'people', t: '인물 사전', cls: 'q-blue', sub: () => { try { return PEOPLE.length + '명'; } catch (e) { return '인물'; } }, ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>' },
+  { id: 'maps', t: '성경 지도', cls: 'q-green', sub: () => { try { return '여정 ' + MAPS.length + '곳'; } catch (e) { return '지도'; } }, ic: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4z"/><path d="M9 4v13M15 6.5v13"/>' },
+  { id: 'courses', t: '말씀 코스', cls: 'q-gold', sub: () => '주제별', ic: '<path d="M4 19.5V5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-1.5z"/><path d="M20 19.5V5a2 2 0 0 0-2-2h-6v18h6a2 2 0 0 0 2-1.5z"/>' },
+  { id: 'devotional', t: '30일 산책', cls: 'q-gold', sub: () => '30일 묵상', ic: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>' },
+  { id: 'timeline', t: '성경 연대기', cls: 'q-green', sub: () => '창조→계시록', ic: '<path d="M12 3v18"/><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/>' },
+  { id: 'lexicon', t: '원어 사전', cls: 'q-violet', sub: () => '원어·배경', ic: '<path d="M4 4h9a3 3 0 0 1 3 3v13a3 3 0 0 0-3-3H4z"/><path d="M20 4v16"/>' },
+  { id: 'transcribe', t: '말씀 필사', cls: 'q-blue', sub: () => '손으로 적기', ic: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>' },
+  { id: 'prayerletter', t: '기도 편지', cls: 'q-rose', sub: () => '정리해 나눔', ic: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>' },
+  { id: 'worship', t: '찬양 콘티', cls: 'q-gold', sub: () => '이번 주 순서', ic: '<path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>' },
+  { id: 'attendance', t: '예배 출석부', cls: 'q-gold', sub: () => { try { return Attendance.summary(); } catch (e) { return '이번 주'; } }, ic: '<path d="M12 3 4 6v6c0 4.4 3.4 7.6 8 9 4.6-1.4 8-4.6 8-9V6z"/><path d="M9 12l2 2 4-4"/>' },
+  { id: 'bookinfo', t: '66권 개요', cls: 'q-blue', sub: () => '한눈에', ic: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/>' }
+];
+const QUICK_DEFAULT = ['people', 'maps', 'memory', 'quiz'];
+const QUICK_MAX = 6;
+
 const Home = {
+
   init() {
     if (this._inited) return; this._inited = true;
     const $ = id => document.getElementById(id);
@@ -3700,7 +3749,6 @@ const Home = {
     };
     /* 공유 → 말씀카드 만들기로 이동 */
     $('votdShare').onclick = () => { const v = VOTD.pick(); Share.openCard(refId(v.b, v.c, v.v)); };
-    $('bannerCard').onclick = () => { const v = VOTD.pick(); Share.openCard(refId(v.b, v.c, v.v)); };
     /* 저장 → '저장한 말씀'에 담기 (다시 누르면 해제) */
     $('votdSave').onclick = () => {
       const v = VOTD.pick();
@@ -3741,33 +3789,15 @@ const Home = {
     $('worshipCard').onclick = () => Worship.open();
     $('gratitudeCard').onclick = () => Gratitude.open();
     this.refreshCards();
-    qsa('.quick').forEach(b => b.onclick = () => {
-      const q = b.dataset.quick;
-      if (q === 'feed') {
-        Feed.jumpTo(Stats.getLastPos());
-        App.go('feed');
-      } else if (q === 'search') App.go('word');
-      else if (q === 'prayer') Library.openPrayers();
-      else if (q === 'plan') Library.openPlans();
-      else if (q === 'memory') Memory.open();
-      else if (q === 'courses') Courses.open();
-      else if (q === 'people') People.open();
-      else if (q === 'maps') MapsUI.open();
-      else if (q === 'timeline') Timeline.open();
-      else if (q === 'quiz') Quiz.open();
-      else if (q === 'transcribe') Transcribe.open();
-      else if (q === 'newbeliever') NewBeliever.open();
-      else if (q === 'worship') Worship.open();
-      else if (q === 'prayerletter') PrayerLetter.open();
-      else if (q === 'devotional') Devotional.open();
-      else if (q === 'gratitude') Gratitude.open();
-      else if (q === 'attendance') Attendance.open();
-      else if (q === 'advent') Advent.open();
-      else if (q === 'wrapup') WrapUp.open();
-      else if (q === 'bookinfo') BookInfo.openList();
-      else if (q === 'faithcal') { if (window.FaithCal) FaithCal.open(); }
-      else if (q === 'listen') { const p2 = Stats.getLastPos(); if (window.Listen) Listen.open(p2.b, p2.c, p2.v); }
-    });
+    // 바로가기 — 성도가 고른 칸만 그린다
+    this.renderQuick();
+    const qg = $('quickGrid');
+    if (qg) qg.onclick = (e) => {
+      const b = e.target.closest('.quick');
+      if (b) this.openQuick(b.dataset.quick);
+    };
+    const qe = $('btnQuickEdit');
+    if (qe) qe.onclick = () => this.openQuickEditor();
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !document.getElementById('sheet').hidden) App.closeSheet();
     });
@@ -3968,6 +3998,119 @@ const Home = {
     sub.textContent = `${Bible.refLabel(p.b, p.c, p.v)} — 지난번에 읽던 곳`;
   },
 
+  /* ---------- 홈 바로가기 : 고르기 · 그리기 ---------- */
+  quickIds() {
+    let v = null;
+    try { v = DB.read('homeQuick', null); } catch (e) { v = null; }
+    if (!Array.isArray(v)) return QUICK_DEFAULT.slice();
+    const ok = v.filter(id => QUICK_CATALOG.some(c => c.id === id));
+    return ok.length ? ok.slice(0, QUICK_MAX) : QUICK_DEFAULT.slice();
+  },
+  saveQuickIds(list) { try { DB.saveNow('homeQuick', list.slice(0, QUICK_MAX)); } catch (e) { } },
+
+  renderQuick() {
+    const host = document.getElementById('quickGrid');
+    if (!host) return;
+    const ids = this.quickIds();
+    host.innerHTML = ids.map(id => {
+      const c = QUICK_CATALOG.find(x => x.id === id);
+      if (!c) return '';
+      let sub = '';
+      try { sub = typeof c.sub === 'function' ? c.sub() : (c.sub || ''); } catch (e) { sub = ''; }
+      return `<button class="quick" data-quick="${c.id}">
+        <span class="q-ic ${c.cls}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${c.ic}</svg></span>
+        <span class="q-t">${esc(c.t)}</span><span class="q-s">${esc(sub)}</span>
+      </button>`;
+    }).join('');
+  },
+
+  openQuick(q) {
+    if (!q) return;
+    if (q === 'feed') { Feed.jumpTo(Stats.getLastPos()); App.go('feed'); }
+    else if (q === 'search' || q === 'word') App.go('word');
+    else if (q === 'prayer') Library.openPrayers();
+    else if (q === 'plan') Library.openPlans();
+    else if (q === 'memory') Memory.open();
+    else if (q === 'courses') Courses.open();
+    else if (q === 'people') People.open();
+    else if (q === 'maps') MapsUI.open();
+    else if (q === 'timeline') Timeline.open();
+    else if (q === 'quiz') Quiz.open();
+    else if (q === 'transcribe') Transcribe.open();
+    else if (q === 'newbeliever') NewBeliever.open();
+    else if (q === 'worship') Worship.open();
+    else if (q === 'prayerletter') PrayerLetter.open();
+    else if (q === 'devotional') Devotional.open();
+    else if (q === 'gratitude') Gratitude.open();
+    else if (q === 'attendance') Attendance.open();
+    else if (q === 'advent') Advent.open();
+    else if (q === 'wrapup') WrapUp.open();
+    else if (q === 'qt') QT.open();
+    else if (q === 'lexicon') Lexicon.open();
+    else if (q === 'bookinfo') BookInfo.openList();
+    else if (q === 'faithcal') { if (window.FaithCal) FaithCal.open(); }
+    else if (q === 'listen') { const p2 = Stats.getLastPos(); if (window.Listen) Listen.open(p2.b, p2.c, p2.v); }
+  },
+
+  /* 고르는 화면 — 지금 고른 것이 위에 오도록 정렬 */
+  openQuickEditor() {
+    const picked = this.quickIds();
+    const order = [...picked, ...QUICK_CATALOG.map(c => c.id).filter(id => !picked.includes(id))];
+    const rows = order.map(id => {
+      const c = QUICK_CATALOG.find(x => x.id === id);
+      if (!c) return '';
+      const on = picked.includes(id);
+      let sub = '';
+      try { sub = typeof c.sub === 'function' ? c.sub() : (c.sub || ''); } catch (e) { sub = ''; }
+      return `<button class="qp-item ${on ? 'on' : ''}" data-qp="${c.id}" aria-pressed="${on ? 'true' : 'false'}">
+        <span class="qp-ic ${c.cls}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${c.ic}</svg></span>
+        <span class="qp-tt"><span class="qp-t">${esc(c.t)}</span>${sub ? `<span class="qp-s">${esc(sub)}</span>` : ''}</span>
+        <span class="qp-ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 18 19 6.5"/></svg></span>
+      </button>`;
+    }).join('');
+    App.sheet({
+      title: '홈 바로가기 고르기',
+      body: `<div class="my-tip" style="margin:0 0 14px">홈 화면에 두고 싶은 칸을 눌러 고르세요. <b>${QUICK_MAX}개까지</b> 고를 수 있어요.<br>지금 <b id="qpCount">${picked.length}</b>개 선택됨 · 누른 순서대로 홈에 놓여요</div>
+        <div class="qp-grid">${rows}</div>
+        <div class="qp-spacer"></div>
+        <div class="btn-row qp-actions">
+          <button class="btn btn-ghost wide" id="qpReset">기본으로</button>
+          <button class="btn btn-gold wide" id="qpSave">저장</button>
+        </div>`,
+      onMount: (el) => {
+        let sel = picked.slice();
+        const countEl = el.querySelector('#qpCount');
+        el.querySelectorAll('[data-qp]').forEach(b => b.onclick = () => {
+          const id = b.dataset.qp;
+          if (sel.includes(id)) { sel = sel.filter(x => x !== id); }
+          else {
+            if (sel.length >= QUICK_MAX) { App.toast(`바로가기는 ${QUICK_MAX}개까지 고를 수 있어요`); return; }
+            sel.push(id);
+          }
+          b.classList.toggle('on', sel.includes(id));
+          b.setAttribute('aria-pressed', sel.includes(id) ? 'true' : 'false');
+          if (countEl) countEl.textContent = sel.length;
+        });
+        el.querySelector('#qpReset').onclick = () => {
+          sel = QUICK_DEFAULT.slice();
+          el.querySelectorAll('[data-qp]').forEach(x => {
+            x.classList.toggle('on', sel.includes(x.dataset.qp));
+            x.setAttribute('aria-pressed', sel.includes(x.dataset.qp) ? 'true' : 'false');
+          });
+          if (countEl) countEl.textContent = sel.length;
+          App.toast('기본 칸으로 되돌렸어요 — 저장을 눌러 주세요');
+        };
+        el.querySelector('#qpSave').onclick = () => {
+          if (!sel.length) { App.toast('한 개는 골라 주세요'); return; }
+          this.saveQuickIds(sel);
+          App.closeSheet();
+          this.renderQuick();
+          App.toast('홈 바로가기를 바꿨어요');
+        };
+      }
+    });
+  },
+
   refresh() {
     const d = new Date();
     const $ = id => document.getElementById(id);
@@ -4015,6 +4158,7 @@ const Home = {
     // 집회 안내 (주일 / 수요일)
     this.renderNewsMini();
     this.renderRecent();
+    this.renderQuick();
     this.refreshCards();
     this.refreshTalent();
   },
@@ -4053,7 +4197,7 @@ const Home = {
 
   renderNewsMini() {
     const el = document.getElementById('homeNewsList');
-    const news = (window.ChurchNews || []).slice(0, 3);
+    const news = (window.ChurchNews || []).slice(0, 2);
     if (!news.length) {
       el.innerHTML = `<div class="news-empty">주일이면 오늘의 예배 시간이 여기에 표시됩니다</div>`;
       return;
@@ -13909,6 +14053,8 @@ const SettingsUI = {
       talent: DB.read('talent', null),
       sermonTitles: DB.read('sermonTitles', {}),
       printOrder: DB.read('printOrder', null),
+      // v1.64: 홈에 고른 바로가기 칸
+      homeQuick: DB.read('homeQuick', null),
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -13951,6 +14097,7 @@ const SettingsUI = {
         if (d.talent) DB.saveNow('talent', d.talent);
         if (d.sermonTitles) DB.saveNow('sermonTitles', d.sermonTitles);
         if (d.printOrder !== undefined) DB.saveNow('printOrder', d.printOrder);
+        if (d.homeQuick !== undefined) DB.saveNow('homeQuick', Array.isArray(d.homeQuick) ? d.homeQuick : null);
         Theme.apply(); Home.refresh(); if (window.Library) Library.refreshMy();
         if (window.Church && Church.refresh) Church.refresh();
         App.closeSheet();
