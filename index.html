@@ -256,7 +256,8 @@ svg{display:block}
 .greet-avatar:active{transform:scale(.96)}
 .greet-avatar.has-photo{border-color:rgba(255,255,255,.22); background:var(--surface2);
   box-shadow:0 10px 26px -12px rgba(0,0,0,.75), inset 0 0 0 1px rgba(232,196,122,.25)}
-.greet{font-size:23px; font-weight:850; margin:0; letter-spacing:-.025em; line-height:1.42; word-break:keep-all; flex:1; min-width:0}
+.greet{font-size:23px; font-weight:850; margin:0; letter-spacing:-.025em; line-height:1.42; word-break:keep-all;
+  overflow-wrap:anywhere; flex:1; min-width:0}
 .greet em{font-style:normal; color:var(--gold); font-size:19.5px; display:inline-block; margin-top:1px}
 
 .votd-card{position:relative; overflow:hidden; padding:20px 19px 17px; border-radius:22px;
@@ -268,10 +269,11 @@ svg{display:block}
 .votd-card::after{content:"❝"; position:absolute; right:14px; bottom:-26px; font-size:110px; color:rgba(232,196,122,.1); font-family:Georgia,serif;
   pointer-events:none}   /* 장식이 버튼 클릭을 가로채지 않도록 */
 .votd-head{display:flex; align-items:center; justify-content:space-between; position:relative}
-.votd-label{display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800; letter-spacing:.06em; color:var(--gold)}
+.votd-label{display:flex; align-items:center; gap:7px; font-size:12px; font-weight:800; letter-spacing:.06em; color:var(--gold); white-space:nowrap}
 .votd-label .dot{width:6px; height:6px; border-radius:50%; background:var(--gold); box-shadow:0 0 10px var(--gold); animation:pulse 2.4s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-.votd-tag{font-size:10.5px; color:var(--faint); border:1px solid var(--line2); border-radius:99px; padding:3px 9px}
+.votd-tag{font-size:10.5px; color:var(--faint); border:1px solid var(--line2); border-radius:99px; padding:3px 9px;
+  white-space:nowrap; max-width:104px; overflow:hidden; text-overflow:ellipsis}
 .votd-text{font-family:var(--serif); font-size:20px; line-height:1.75; font-weight:600; margin:14px 0 10px; position:relative;
   letter-spacing:-.01em; word-break:keep-all}
 .votd-ref{color:var(--gold); font-size:13px; font-weight:800; position:relative}
@@ -279,7 +281,7 @@ svg{display:block}
 /* 저장 · 스크롤로 읽기 · 공유 — 세 버튼이 폭을 나눠 갖는다 */
 .votd-actions .btn{padding:9px 8px; font-size:12px; border-radius:11px; flex:1 1 0; min-width:0;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.votd-actions .btn-gold{flex:1.5 1 0}
+.votd-actions .btn-gold{flex:1.5 1 0; border:0; padding:10px 9px}   /* 투명 테두리가 왼쪽에 검은 세로줄로 비치지 않게 */
 /* 저장된 상태 */
 .votd-actions .btn.on{color:var(--gold); border-color:rgba(232,196,122,.5); background:var(--gold-soft)}
 
@@ -347,7 +349,11 @@ svg{display:block}
 :root[data-theme="light"] .feed-head .icon-btn{background:rgba(255,255,255,.75)}
 .feed-head .icon-btn.on{background:var(--gold-soft); color:var(--gold)}
 
-.feed-scroller{flex:1; overflow-y:scroll; scroll-snap-type:y mandatory; -webkit-overflow-scrolling:touch; height:100%}
+.feed-scroller{flex:1; overflow-y:auto; scroll-snap-type:y mandatory; -webkit-overflow-scrolling:touch; height:100%;
+  scrollbar-width:none; -ms-overflow-style:none}
+/* 스크롤 표시줄(검은 세로줄)이 말씀 위에 겹쳐 보이지 않게 — 스크롤은 그대로 됩니다 */
+.feed-scroller::-webkit-scrollbar{width:0; height:0; background:transparent}
+.feed-scroller::-webkit-scrollbar-thumb{background:transparent}
 .feed-list{height:100%}
 .slide{position:relative; height:100%; scroll-snap-align:start; scroll-snap-stop:always;
   display:flex; flex-direction:column; justify-content:center; padding:100px 26px calc(var(--tabh) + 46px);
@@ -1766,6 +1772,10 @@ svg{display:block}
   color:var(--text2); font-size:12px; font-weight:600; cursor:pointer; font-family:var(--sans); white-space:nowrap}
 .ls-chip.on{background:var(--gold-soft); border-color:rgba(232,196,122,.4); color:var(--gold); font-weight:700}
 .ls-chip:active{transform:scale(.96)}
+/* 작은 폰(320px): 듣기 속도 4칸이 3+1로 어긋나지 않게 2×2로 고르게 */
+@media(max-width:360px){
+  #lsRate .ls-chip{flex:1 1 calc(50% - 4px); min-width:0}
+}
 
 /* 호칭 선택 (이름 설정) */
 .nm-titles{display:grid; grid-template-columns:repeat(3,1fr); gap:6px}
@@ -1781,6 +1791,11 @@ svg{display:block}
   background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); color:#c3ccdd;
   transition:transform .35s, background .15s}
 .votd-new:hover{background:rgba(232,196,122,.16); color:#f0d9a3}
+@media (max-width:360px){
+  .votd-tools{gap:5px}
+  .votd-tag{max-width:64px; padding:3px 7px}
+  .votd-label{letter-spacing:.02em}
+}
 .votd-new:active{transform:rotate(180deg)}
 
 /* 랜덤 모드 안내 바 */
@@ -2005,6 +2020,23 @@ body.sheet-open .toast{bottom:auto; top:max(72px, env(safe-area-inset-top, 0px) 
   display:flex;align-items:center;justify-content:center;border-radius:7px;opacity:.7}
 .rm-x:active{background:rgba(255,255,255,.08)}
 
+/* ---------- 금색·빨강 버튼: 왼쪽 검은 세로줄 제거 ----------
+   버튼 공통의 1px 투명 테두리 위에 그라데이션이 칠해지면서
+   폰 브라우저가 왼쪽 끝에 진한 세로줄을 남기던 문제.
+   테두리를 없애고 그 1px만큼 여백을 늘려 크기·글자 위치는 그대로 둔다. */
+.btn-gold, .btn-red{border:0}
+.btn-gold, .btn-red{padding:12px 17px}
+.btn-gold.sm, .btn-red.sm{padding:9px 14px}
+.gr-input-row .btn-gold, .gr-input-row .btn-red{padding:1px 19px}
+.book-tab.active{border:0; padding:10px}   /* 그라데이션 + 투명 테두리 → 왼쪽 세로줄 방지 */
+
+/* ---------- 키보드·스위치 사용자를 위한 포커스 표시 ----------
+   손가락으로 쓸 때는 안 보이고, Tab 키로 옮겨 다닐 때만 금색 테두리가 보인다. */
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible, summary:focus-visible{
+  outline:2.5px solid var(--gold); outline-offset:2px}
+:root[data-theme="light"] button:focus-visible, :root[data-theme="light"] a:focus-visible,
+:root[data-theme="light"] [tabindex]:focus-visible{outline-color:var(--gold2)}
+
 </style>
 </head>
 <body>
@@ -2053,6 +2085,9 @@ body.sheet-open .toast{bottom:auto; top:max(72px, env(safe-area-inset-top, 0px) 
             <span class="votd-label"><span class="dot"></span>오늘의 말씀</span>
             <span class="votd-tools">
               <span class="votd-tag" id="votdTag"></span>
+              <button class="votd-new" id="votdListen" title="오늘의 말씀 듣기" aria-label="오늘의 말씀 듣기">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+              </button>
               <button class="votd-new" id="votdNew" title="다른 말씀 보기" aria-label="다른 말씀 보기">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
               </button>
@@ -2506,11 +2541,6 @@ body.sheet-open .toast{bottom:auto; top:max(72px, env(safe-area-inset-top, 0px) 
             <span class="mi-t"><b>나의 노트</b><i>말씀을 읽으며 적은 기록</i></span>
             <svg class="mi-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
           </button>
-          <button class="menu-item" id="menuChurch">
-            <span class="mi-ic gold"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg></span>
-            <span class="mi-t"><b>논산한빛교회</b><i>예배 · 소식 · 오시는 길</i></span>
-            <svg class="mi-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-          </button>
           <button class="menu-item" id="menuSettings">
             <span class="mi-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span>
             <span class="mi-t"><b>설정</b><i>글자 크기 · 테마 · 데이터</i></span>
@@ -2681,14 +2711,14 @@ body.sheet-open .toast{bottom:auto; top:max(72px, env(safe-area-inset-top, 0px) 
 </div>
 
 <div id="sheetBackdrop" class="sheet-backdrop" hidden></div>
-<div id="sheet" class="sheet" hidden>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" hidden>
   <div class="sheet-handle"></div>
   <div class="sheet-head"><h3 id="sheetTitle"></h3><button class="icon-btn sm" id="sheetClose" aria-label="닫기"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="sheet-body" id="sheetBody"></div>
 </div>
 
 <div id="printRoot" aria-hidden="true"></div>
-  <div id="toast" class="toast" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <!-- 첫 실행 온보딩 -->
 <div id="onboard" class="onboard" hidden>
@@ -2949,7 +2979,9 @@ const BOOKS = BIBLE.books;                        // [{id,name,abbr,testament,ch
 const BOOK_BY_ID = Object.fromEntries(BOOKS.map(b => [b.id, b]));
 
 const refId = (b, c, v) => `${b}:${c}:${v}`;
-const parseId = id => { const [b, c, v] = id.split(':').map(Number); return { b, c, v }; };
+const parseId = id => { const [b, c, v] = String(id == null ? '' : id).split(':').map(Number); return { b, c, v }; };
+/* 성경 66권에 없는 id(예전 기록·가져온 자료)라도 화면이 깨지지 않게 */
+const refSafe = (b, c, v) => { const bk = BOOK_BY_ID[b]; if (bk) return `${bk.name} ${c}${v ? ':' + v : '장'}`; return (c >= 1 && c <= 150) ? `${c}${v ? ':' + v : '장'}` : '구절'; };
 
 const Bible = {
   book: b => BOOK_BY_ID[b],
@@ -2957,7 +2989,7 @@ const Bible = {
   chapterVerses: (b, c) => BOOK_BY_ID[b].chapters[c - 1] || [],
   verseCount: (b, c) => (BOOK_BY_ID[b].chapters[c - 1] || []).length,
   verse: (b, c, v) => (BOOK_BY_ID[b].chapters[c - 1] || [])[v - 1] || '',
-  refLabel: (b, c, v) => `${BOOK_BY_ID[b].name} ${c}${v ? ':' + v : '장'}`,
+  refLabel: (b, c, v) => refSafe(b, c, v),
   /* 숫자를 한국어 발음으로 — 26 → '이십육' (TTS가 '스물여섯'·'이십육' 어느 쪽이든 자연스럽지만
    아라비아 숫자로 두면 영어식으로 읽거나 건너뛰기 때문에 한글로 바꿔 넣는다) */
   koNum(n) {
@@ -3122,12 +3154,29 @@ const App = {
     this._sheetOnClose = opts.onClose || null;
     if (opts.onMount) opts.onMount(body);
     body.scrollTop = 0;
+    /* 폰의 뒤로가기 → 앱이 꺼지지 않고 이 창만 닫힌다 */
+    if (!this._prevFocus) this._prevFocus = document.activeElement;
+    if (!this._pushed) { try { history.pushState({ hbSheet: 1 }, '', location.href); this._pushed = true; } catch (e) { } }
+    /* 손가락·스크린리더가 이 창 안에서 시작하도록 */
+    try { el.focus({ preventScroll: true }); } catch (e) { }
   },
-  closeSheet() {
+  _prevFocus: null, _pushed: false, _closing: false,
+  _onPop(e) {
+    const el = document.getElementById('sheet');
+    if (el && !el.hidden) { App._pushed = false; App.closeSheet({ fromPop: true }); }
+  },
+  closeSheet(opt) {
     if (window.Speaker) { Speaker.stopPlayer(); Speaker.stop(true); }
     const el = document.getElementById('sheet');
     const bd = document.getElementById('sheetBackdrop');
     if (el.hidden) return;
+    if (this._closing) return;
+    /* 우리가 연 기록이 남아 있으면 함께 정리 (뒤로가기 기록이 쌓이지 않게) */
+    if (this._pushed && !(opt && opt.fromPop)) {
+      this._pushed = false;
+      try { history.back(); } catch (e) { }
+    }
+    this._closing = true;
     el.classList.add('closing');
     const cb = this._sheetOnClose; this._sheetOnClose = null;
     setTimeout(() => {
@@ -3135,6 +3184,9 @@ const App = {
       document.getElementById('sheetBody').innerHTML = '';
       document.getElementById('sheetTitle').textContent = '';   // 남은 제목 지우기
       document.body.classList.remove('sheet-open');
+      this._closing = false;
+      const pf = this._prevFocus; this._prevFocus = null;
+      if (pf && pf.focus && document.contains(pf)) { try { pf.focus({ preventScroll: true }); } catch (e) { } }
       if (typeof cb === 'function') { try { cb(); } catch (e) {} }
     }, 180);
     document.removeEventListener('keydown', this._sheetEsc);
@@ -3832,6 +3884,16 @@ const Home = {
       this.refresh();
     };
     $('votdNew').onclick = () => { VOTD.another(); this.refresh(); App.toast('새 말씀을 준비했어요 ✨'); };
+    /* 오늘의 말씀 듣기 — 그 구절부터 이어서 들려드린다 */
+    const vl = $('votdListen');
+    if (vl) vl.onclick = () => {
+      const v = VOTD.pick();
+      if (!window.Listen) { App.toast('듣기를 불러오지 못했어요'); return; }
+      Listen.open(v.b, v.c, v.v);
+      setTimeout(() => {
+        try { if (!Listen.state.playing) Listen.play(); } catch (e) { }
+      }, 320);
+    };
     const rr = $('resumeRow');
     if (rr) rr.onclick = () => {
       const p = Stats.getLastPos();
@@ -4033,7 +4095,7 @@ const Home = {
     (ChurchCal.upcoming ? ChurchCal.upcoming(0) : (ChurchCal.events || [])).forEach(e => {
       const dt = parse(e.date);
       const d = Math.round((dt - now) / 86400000);
-      if (d >= 0 && d <= 20) items.push({ type: 'event', name: e.name, color: e.mine ? '#7daaf8' : '#e8c47a', dday: d === 0 ? '오늘' : 'D-' + d, sub: (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일 · ' + e.time });
+      if (d >= 0 && d <= 20) items.push({ type: 'event', name: e.name, color: e.mine ? '#7daaf8' : '#e8c47a', dday: d === 0 ? '오늘' : 'D-' + d, sub: (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일' + (e.time ? ' · ' + e.time : '') });
     });
     /* 순서 — 진행중인 절기 → 가까운 일정 → 다가오는 절기.
        일정을 최소 두 칸 확보해서, 새 일정을 넣으면 홈에서 바로 보이게 한다 */
@@ -5640,6 +5702,8 @@ const Word = {
 
     App.sheet({ title: `${book.name}`, body: wrap, onMount: (body) => {
       Stats.markRead(verses.map((_, i) => refId(b, c, i + 1)));
+      /* 여기서 읽은 곳도 '지난번에 읽던 곳'으로 기억 — 홈 이어보기·듣기와 같은 자리 */
+      try { Stats.setLastPos({ b, c, v: focusV || 1 }); } catch (e) { }
       body.querySelector('#rdPrev').onclick = () => {
         if (c > 1) this.openChapter(b, c - 1);
         else if (b > 1) { const pb = BOOK_BY_ID[b - 1]; this.openChapter(b - 1, pb.chapters.length); }
@@ -5729,7 +5793,6 @@ const Library = {
       pc.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.editName(); } };
     }
     $('statsBanner').onclick = () => StatsUI.open();
-    $('menuChurch').onclick = () => App.go('church');
     $('menuSettings').onclick = () => SettingsUI.open();
     $('myAvatar').onclick = (e) => { e.stopPropagation(); this.editName(); };
   },
@@ -7415,7 +7478,9 @@ const ChurchCal = {
     const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     let sp = null;
     try {
-      sp = this.allEvents().find(e => e.date === k && /예배|성탄|기도회/.test(String(e.tag || '')) && e.time);
+      /* 분류(tag)가 '주보'처럼 두루뭉술해도, 이름에 예배·성탄·기도회가 있으면 특별 일정으로 본다 */
+      sp = this.allEvents().find(e => e.date === k && e.time &&
+        /예배|성탄|기도회|송구|부흥|집회|감사/.test(String(e.name || '') + ' ' + String(e.tag || '')));
     } catch (e) { sp = null; }
     if (!sp) return base;
     return {
@@ -7492,7 +7557,7 @@ const ChurchCal = {
           </div>
           <div style="flex:1;min-width:0">
             <div style="font-size:13.5px;font-weight:750">${esc(e.name)}</div>
-            <div style="font-size:11px;color:var(--faint);margin-top:2px">${esc(e.time)} · ${esc(e.tag)}</div>
+            <div style="font-size:11px;color:var(--faint);margin-top:2px">${esc([e.time, e.tag].filter(Boolean).join(' · '))}</div>
           </div>
         </div>`).join('') : `<div class="lib-empty">다가오는 일정이 없습니다</div>`}
 
@@ -9817,7 +9882,8 @@ const Transcribe = {
     if (cnt) cnt.textContent = log.length ? `· ${log.length}편` : '';
     const wrap = el.querySelector('#trLog');
     if (!wrap) return;
-    wrap.innerHTML = log.length ? log.slice().reverse().slice(0, 12).map(r => {
+    const good = log.filter(r => BOOKS.some(bk => bk.id === parseId(r.id).b));
+    wrap.innerHTML = good.length ? good.slice().reverse().slice(0, 12).map(r => {
       const p = parseId(r.id);
       return `<div class="tr-row">
         <div class="trr-main"><b>${esc(Bible.refLabel(p.b, p.c, p.v))}</b><span>${esc(r.date)} · ${r.chars}자</span></div>
@@ -14388,6 +14454,9 @@ window.SettingsUI = SettingsUI;
 
   function start() {
     Theme.apply();
+
+    /* 폰의 뒤로가기: 열린 창(시트)만 닫고, 창이 없으면 평소처럼 동작 */
+    window.addEventListener('popstate', () => { try { App._onPop(); } catch (e) { } });
 
     // 배경 찬양 — 실행할 때마다 다른 곡을 뽑아 둔다
     if (window.Ambient) Ambient.prepare();
