@@ -199,11 +199,11 @@ svg{display:block}
 .btn.sm{padding:8px 13px; font-size:13px; border-radius:11px}
 .btn.wide{flex:1}
 .btn-row{display:flex; gap:9px; margin-top:12px}
-.btn-text{color:var(--gold); font-weight:700; font-size:13px; padding:6px}
+.btn-text{color:var(--gold); font-weight:700; font-size:13px; padding:11px 6px; white-space:nowrap}  /* 누르는 높이 36px 이상 · 낱말이 쪼개지지 않게 */
 
 /* 배경 찬양 — ON / OFF 글자 토글 (지금 상태가 한눈에) */
 .mus-toggle{display:inline-flex; align-items:center; justify-content:center; flex:none;
-  width:62px; height:32px; border-radius:99px; border:1px solid var(--line2);
+  width:62px; height:36px; border-radius:99px; border:1px solid var(--line2);
   background:var(--surface2); font-size:12px; font-weight:850; letter-spacing:.02em;
   transition:background .18s, border-color .18s, color .18s}
 .mus-toggle .mu-on{display:none}
@@ -218,6 +218,7 @@ svg{display:block}
   background:var(--surface2); border:1px solid var(--line); color:var(--text2); transition:background .15s, transform .1s}
 .icon-btn:active{transform:scale(.93)}
 .icon-btn.sm{width:34px; height:34px}
+.sheet-head .icon-btn.sm{width:40px; height:40px}  /* 창 닫기 — 손가락으로 누르기 편하게 */
 .icon-btn.on{color:var(--gold); border-color:rgba(232,196,122,.4); background:var(--gold-soft)}
 
 .card{background:linear-gradient(180deg, var(--surface) 0%, var(--surface) 100%); border:1px solid var(--line);
@@ -225,7 +226,7 @@ svg{display:block}
 .card.pad0{padding:0; overflow:hidden}
 .sec-head{display:flex; align-items:baseline; justify-content:space-between; margin:24px 0 12px}   /* 카드와 왼쪽 끝을 맞춘다(2px 들여쓰기 제거) */
 .sec-head h2{font-size:16.5px; font-weight:800; margin:0; letter-spacing:-.01em}
-.sec-head .link{color:var(--gold); font-size:12.5px; font-weight:700; padding:8px 6px; margin:-8px -6px -8px 0}
+.sec-head .link{color:var(--gold); font-size:12.5px; font-weight:700; padding:11px 6px; margin:-11px -6px -11px 0}
 .faint-sm{color:var(--faint); font-size:12px}
 .cnt{color:var(--gold); font-size:13px; font-weight:600; margin-left:4px}
 .sec-head[hidden]{display:none}
@@ -389,7 +390,7 @@ svg{display:block}
 .verse-ref{margin-top:18px; color:var(--gold); font-weight:800; font-size:15px; letter-spacing:.01em}
 .verse-actions{display:flex; align-items:center; gap:7px; margin-top:26px; flex-wrap:wrap}
 .v-act{display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--text2);
-  background:rgba(15,22,38,.6); border:1px solid var(--line2); border-radius:99px; padding:9px 11px;
+  background:rgba(15,22,38,.6); border:1px solid var(--line2); border-radius:99px; padding:11px 11px;
   backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:transform .12s, color .15s, border-color .15s}
 :root[data-theme="light"] .v-act{background:rgba(255,255,255,.7)}
 .v-act:active{transform:scale(.94)}
@@ -480,7 +481,7 @@ svg{display:block}
 }
 .chip-wrap{display:flex; flex-wrap:wrap; gap:7px}
 .chip{font-size:12.5px; font-weight:650; color:var(--text2); background:var(--surface); border:1px solid var(--line);
-  border-radius:99px; padding:7px 13px; transition:transform .1s}
+  border-radius:99px; padding:9px 13px; transition:transform .1s}
 .chip:active{transform:scale(.95)}
 .chip.gold{color:var(--gold); border-color:rgba(232,196,122,.35); background:var(--gold-soft)}
 .search-results{display:flex; flex-direction:column; gap:9px; margin-top:4px}
@@ -559,7 +560,7 @@ svg{display:block}
 .news-item .nm-badge{margin-top:1px}
 .info-card{display:flex; flex-direction:column; gap:13px}
 .info-row{display:flex; gap:11px; font-size:13.5px; color:var(--text2); align-items:flex-start; line-height:1.5}
-.info-row a{color:var(--gold); font-weight:650; display:inline-block; padding:6px 2px; margin:-6px 0}
+.info-row a{color:var(--gold); font-weight:650; display:inline-block; padding:10px 2px; margin:-10px 0}
 .i-ic{width:20px; flex:none; text-align:center; opacity:.85}
 .donate-card{text-align:center; padding:22px 18px}
 .donate-label{font-size:11.5px; color:var(--faint); font-weight:700}
@@ -761,18 +762,19 @@ svg{display:block}
 .set-item .si-t{font-size:13.5px; font-weight:650}
 .set-item .si-s{font-size:11px; color:var(--faint); margin-top:1px}
 .seg{display:flex; background:var(--surface2); border-radius:10px; padding:3px; gap:2px}
-.seg button{padding:6px 11px; border-radius:8px; font-size:12px; font-weight:750; color:var(--faint); white-space:nowrap}
+.seg button{padding:10px 11px; border-radius:8px; font-size:12px; font-weight:750; color:var(--faint); white-space:nowrap}
 /* 테마 버튼은 글자가 길지 않게 한 줄로 */
-.seg.seg-theme button{padding:6px 9px; font-size:11.5px}
+.seg.seg-theme button{padding:10px 9px; font-size:11.5px}
 .seg button.on{background:var(--gold); color:var(--gold-ink)}
 :root[data-theme="dark"] .seg button.on{color:#20180a}
 .font-sample{padding:14px; border-radius:12px; background:var(--surface2); font-family:var(--serif);
   font-size:var(--fs-verse); line-height:1.7; text-align:center; margin-bottom:12px; color:var(--text)}
 .switch{width:44px; height:26px; border-radius:99px; background:var(--surface2); border:1px solid var(--line2); position:relative; flex:none; transition:background .18s}
 .switch::after{content:""; position:absolute; top:2.5px; left:3px; width:19px; height:19px; border-radius:50%; background:var(--faint); transition:transform .18s, background .18s}
+.switch::before{content:''; position:absolute; left:-4px; right:-4px; top:-9px; bottom:-9px}  /* 보이는 크기는 그대로, 손가락 닿는 범위만 넓게 */
 .switch.on{background:var(--gold-soft); border-color:rgba(232,196,122,.45)}
 .switch.on::after{transform:translateX(17px); background:var(--gold)}
-.danger-btn{color:#ff7b72; font-weight:750; font-size:13px}
+.danger-btn{color:#ff7b72; font-weight:750; font-size:13px; padding:10px 8px; margin:-10px 0}  /* 누르는 높이 36px 안팎 */
 .about-card{text-align:center; padding:26px 18px}
 .about-logo{width:72px; height:72px; margin:0 auto 12px; border-radius:22px; display:flex; align-items:center; justify-content:center;
   background:#fff; border:1px solid rgba(255,255,255,.18); padding:7px; box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
@@ -1691,6 +1693,10 @@ svg{display:block}
 .fc-nav{width:38px; height:38px; border-radius:50%; background:var(--surface2); border:1px solid var(--line2);
   color:var(--text2); font-size:17px; line-height:1; cursor:pointer; display:grid; place-items:center; font-family:var(--sans)}
 .fc-nav:active{transform:scale(.94)}
+.fc-today{display:block; margin:-10px auto 12px; height:34px; padding:0 16px; border-radius:99px;
+  border:1px solid var(--line2); background:var(--surface2); color:var(--gold); font-size:12px; font-weight:700;
+  font-family:inherit; letter-spacing:-.2px}
+.fc-today:active{transform:scale(.96)}
 .fc-title{text-align:center; flex:1}
 .fc-title b{display:block; font-family:var(--serif); font-size:19px; font-weight:800; color:var(--text)}
 .fc-title span{display:block; margin-top:2px; font-size:11px; color:var(--faint)}
@@ -1699,7 +1705,7 @@ svg{display:block}
 .fc-week span{text-align:center; font-size:10.5px; font-weight:700; color:var(--faint); padding:3px 0}
 .fc-week span.sun{color:var(--rose)}
 
-.fc-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px}
+.fc-grid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px}
 .fc-cell{aspect-ratio:1; border-radius:10px; background:var(--surface2); border:1px solid transparent;
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
   cursor:pointer; position:relative; font-family:var(--sans); padding:0}
@@ -1739,7 +1745,7 @@ svg{display:block}
   border:1px solid rgba(232,196,122,.22)}
 :root[data-theme="light"] .ls-hero{background:radial-gradient(120% 110% at 50% 0%, rgba(168,122,46,.13), rgba(168,122,46,.03) 45%, transparent 72%), linear-gradient(165deg,#fdf8ef,#f6efe2); border-color:rgba(168,122,46,.2)}
 .ls-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px}
-.ls-pick{display:inline-flex; align-items:center; gap:6px; padding:7px 13px; border-radius:100px;
+.ls-pick{display:inline-flex; align-items:center; gap:6px; padding:10px 13px; border-radius:100px;
   background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); color:var(--text); cursor:pointer; font-family:var(--sans)}
 :root[data-theme="light"] .ls-pick{background:rgba(255,255,255,.7); border-color:rgba(0,0,0,.08)}
 .ls-pick b{font-size:12.5px; font-weight:700}
@@ -1842,7 +1848,7 @@ body.sheet-open .toast{bottom:auto; top:max(72px, env(safe-area-inset-top, 0px) 
 .profile-card:active{transform:scale(.99)}
 .profile-edit{display:inline-flex; align-items:center; gap:4px; flex-shrink:0;
   background:rgba(255,255,255,.07); border:1px solid var(--line2, rgba(255,255,255,.14));
-  border-radius:99px; padding:8px 13px; min-height:34px; color:var(--text2); font-size:11.5px; font-weight:800; font-family:inherit; cursor:pointer}
+  border-radius:99px; padding:8px 13px; min-height:38px; color:var(--text2); font-size:11.5px; font-weight:800; font-family:inherit; cursor:pointer}
 .profile-edit:hover{background:rgba(232,196,122,.16); border-color:rgba(232,196,122,.5); color:#f0d9a3}
 
 /* ---------- 프로필 사진 ---------- */
@@ -1883,7 +1889,7 @@ body.sheet-open .toast{bottom:auto; top:max(72px, env(safe-area-inset-top, 0px) 
 /* 버튼 7개(랜덤·저장·형광펜·노트·듣기·자동넘김·공유하기) — 두 줄로 가지런히 */
 @media (max-width: 440px){
   .verse-actions{gap:6px}
-  .v-act{padding:8px 10px; font-size:11px; gap:4.5px}
+  .v-act{padding:10px 10px; font-size:11px; gap:4.5px}  /* 높이 38px — 손가락으로 누르기 편하게 */
   .v-act svg{width:14px; height:14px}
   .v-act .hl-dot{width:10px; height:10px}
 }
@@ -2036,6 +2042,12 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible, summary:focus-v
   outline:2.5px solid var(--gold); outline-offset:2px}
 :root[data-theme="light"] button:focus-visible, :root[data-theme="light"] a:focus-visible,
 :root[data-theme="light"] [tabindex]:focus-visible{outline-color:var(--gold2)}
+
+/* 작은 폰(≤340px) 신앙 달력 — 칸 높이를 44px로 (맨 끝에 두어 위 규칙을 덮는다) */
+@media (max-width:340px){
+  .fc-grid{gap:2px}
+  .fc-cell{min-height:44px; aspect-ratio:auto}
+}
 
 </style>
 </head>
@@ -12312,13 +12324,14 @@ const FaithCal = {
 
     root.innerHTML = `
       <div class="fc-head">
-        <button class="fc-nav" data-step="-1">‹</button>
+        <button class="fc-nav" data-step="-1" aria-label="이전 달">‹</button>
         <div class="fc-title">
           <b>${y}년 ${m + 1}월</b>
           <span>${sum.days}일 기록 · ${sum.pct}%</span>
         </div>
-        <button class="fc-nav" data-step="1">›</button>
+        <button class="fc-nav" data-step="1" aria-label="다음 달">›</button>
       </div>
+      ${isCurMonth ? '' : '<button class="fc-today" id="fcToday">오늘로 돌아가기</button>'}
 
       <div class="fc-week">
         ${DOW.map((w, i) => `<span class="${i === 0 ? 'sun' : ''}">${w}</span>`).join('')}
@@ -12348,6 +12361,13 @@ const FaithCal = {
       self.state.y = yy; self.state.m = mm;
       self.render(root);
     });
+
+    // 다른 달을 보다가 오늘로
+    const todayBtn = root.querySelector('#fcToday');
+    if (todayBtn) todayBtn.onclick = () => {
+      self.init();
+      self.render(root);
+    };
 
     // 날짜 탭 → 그날 기록
     root.querySelectorAll('.fc-cell[data-d]').forEach(cell => cell.onclick = () => {
@@ -12384,6 +12404,16 @@ const FaithCal = {
     const grat = (DB.read('gratitude', {}) || {})[key] || [];
     const s = State.get();
     const verses = (s.days || {})[key] || [];
+    const isFuture = key > todayKey();
+    const vLabel = (() => {
+      const p0 = parseId(verses[0] || ''), p1 = parseId(verses[verses.length - 1] || '');
+      if (!p0) return '';
+      const nm = b => (Bible.book(b) ? Bible.book(b).name : '');
+      if (!p1) return Bible.refLabel(p0.b, p0.c, p0.v);
+      if (p1.b === p0.b && p1.c === p0.c) return `${nm(p0.b)} ${p0.c}:${p0.v}~${p1.v}`;  // 같은 장이면 책 이름 한 번만
+      if (p1.b === p0.b) return `${nm(p0.b)} ${p0.c}:${p0.v}~${p1.c}:${p1.v}`;
+      return `${Bible.refLabel(p0.b, p0.c, p0.v)} ~ ${Bible.refLabel(p1.b, p1.c, p1.v)}`;
+    })();
 
     const sec = (t, inner) => inner ? `<div class="card" style="padding:13px 15px;margin-top:9px">
       <div style="font-size:11px;color:var(--gold);font-weight:700;margin-bottom:7px">${t}</div>
@@ -12395,19 +12425,22 @@ const FaithCal = {
         <div class="bi-tag">${y}년</div>
         <div class="bi-name">${m}월 ${d}일 ${dow}</div>
       </div>
-      ${sec('QT', qt && qt.done ? `<b style="color:var(--green)">완료 ✓</b>${qt.readCount ? ` · ${qt.readCount}회 읽음` : ''}${qt.prayer ? `<br><span style="color:var(--faint)">기도: ${esc(String(qt.prayer).slice(0, 80))}</span>` : ''}` : '')}
+      ${sec('QT', qt && qt.done ? `<b style="color:var(--green)">완료 ✓</b>${qt.readCount ? ` · ${qt.readCount}회 읽음` : ''}${qt.prayer ? `<br><span style="color:var(--faint)">기도: ${esc(String(qt.prayer).slice(0, 80))}${String(qt.prayer).length > 80 ? '…' : ''}</span>` : ''}` : '')}
       ${sec('예배', att.length ? att.map(a => {
         const sv = (window.Attendance ? Attendance.SERVICES : []).find(x => x.id === a);
         return sv ? `${sv.name} <span style="color:var(--faint)">${sv.time}</span>` : a;
       }).join('<br>') : '')}
-      ${sec('말씀 읽음', verses.length ? verses.length + '절 읽음' : '')}
+      ${sec('말씀 읽음', verses.length ? `<b>${vLabel}</b> · ${verses.length}절 읽음` : '')}
       ${sec('감사', grat.length ? grat.map(g => '· ' + esc(g)).join('<br>') : '')}
-      ${(qt && qt.done) || att.length || verses.length || grat.length ? '' : `
+      ${(qt && qt.done) || att.length || verses.length || grat.length ? '' : (isFuture ? `
+        <div class="lib-empty" style="padding:16px;margin-top:10px;line-height:1.7">
+          아직 오지 않은 날이에요.<br>그 날 말씀을 읽고 QT·감사·예배를 남기면 여기에 쌓입니다
+        </div>` : `
         <div class="lib-empty" style="padding:16px;margin-top:10px;line-height:1.7">
           이 날은 남긴 기록이 없어요.<br>말씀을 읽거나 QT·감사·예배를 남기면 여기에 쌓입니다
-        </div>`}
+        </div>`)}
       <div style="margin-top:14px">
-        <button class="btn btn-ghost" id="fcGo" style="width:100%">${verses.length ? '이 날 읽은 말씀 보기' : '이 날 말씀 보기'}</button>
+        <button class="btn btn-ghost" id="fcGo" style="width:100%">${verses.length ? '이 날 읽은 말씀 보기' : (isFuture ? '말씀 읽으러 가기' : '이 날 말씀 보기')}</button>
       </div>`;
     App.sheet({ title: '하루 기록', body, onMount: (bd) => {
       bd.querySelector('#fcGo').onclick = () => {
