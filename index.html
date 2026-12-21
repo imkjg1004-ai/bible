@@ -223,7 +223,7 @@ svg{display:block}
 .card{background:linear-gradient(180deg, var(--surface) 0%, var(--surface) 100%); border:1px solid var(--line);
   border-radius:var(--radius); padding:18px}
 .card.pad0{padding:0; overflow:hidden}
-.sec-head{display:flex; align-items:baseline; justify-content:space-between; margin:26px 2px 12px}
+.sec-head{display:flex; align-items:baseline; justify-content:space-between; margin:24px 0 12px}   /* 카드와 왼쪽 끝을 맞춘다(2px 들여쓰기 제거) */
 .sec-head h2{font-size:16.5px; font-weight:800; margin:0; letter-spacing:-.01em}
 .sec-head .link{color:var(--gold); font-size:12.5px; font-weight:700; padding:8px 6px; margin:-8px -6px -8px 0}
 .faint-sm{color:var(--faint); font-size:12px}
@@ -731,7 +731,7 @@ svg{display:block}
 .lib-note{font-size:12.5px; color:var(--text); margin-top:8px; padding:9px 11px; border-radius:9px;
   background:var(--surface2); border-left:2.5px solid var(--gold); white-space:pre-wrap; word-break:break-word}
 .lib-date{font-size:10.5px; color:var(--faint); margin-top:7px}
-.news-foot{font-size:11.5px; color:var(--faint); margin:8px 4px 0; line-height:1.6}
+.news-foot{font-size:11.5px; color:var(--faint); margin:8px 0 0; line-height:1.6}   /* 카드와 왼쪽 끝 정렬 */
 .empty-card{display:flex; flex-direction:column; align-items:center; text-align:center; padding:26px 18px 22px}
 .empty-ic{width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center;
   background:var(--bg2, rgba(232,196,122,.10)); color:var(--gold); margin-bottom:12px}
@@ -2151,7 +2151,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible, summary:focus-v
         <div class="ddays" id="ddays"></div>
 
         <!-- 빠른 실행 — 성도가 직접 고른다 -->
-        <div class="sec-head" style="margin-top:20px"><h2>바로가기</h2><button class="link edit-pill" id="btnQuickEdit" aria-label="홈 바로가기 고르기"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></svg>편집</button></div>
+        <div class="sec-head"><h2>바로가기</h2><button class="link edit-pill" id="btnQuickEdit" aria-label="홈 바로가기 고르기"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></svg>편집</button></div>
         <div class="quick-grid" id="quickGrid"></div>
 
         <!-- 오늘 챙길 것 — 2열로 모아 홈을 짧게 -->
@@ -2767,7 +2767,14 @@ const DB = (() => {
       const raw = localStorage.getItem(P + k);
       const v = raw ? JSON.parse(raw) : d;
       // 'null'로 저장된 항목(초기화 등)은 기본값으로 대체
-      mem[k] = (v === null && d !== null) ? d : v;
+      let out = (v === null && d !== null) ? d : v;
+      /* 저장된 값의 '모양'이 기본값과 다르면 기본값으로 — 예전 판·가져온 백업이
+         배열이어야 할 자리에 다른 모양으로 들어와 화면이 통째로 멈추는 것을 막는다.
+         (원래 기록은 지우지 않으므로, 모양이 맞는 판에서는 그대로 다시 보인다) */
+      if (d !== undefined && d !== null && typeof d === 'object' && out !== null && typeof out === 'object') {
+        if (Array.isArray(d) !== Array.isArray(out)) out = d;
+      }
+      mem[k] = out;
     } catch (e) { mem[k] = d; }
     return mem[k];
   };
@@ -2932,7 +2939,7 @@ const State = {
 };
 
 const Marks = {
-  get() { return Object.assign({ bm: [], hl: {}, notes: {} }, (DB.read('marks', {}) || {})); },
+  get() { return Object.assign({ bm: [], hl: {}, notes: {} }, asObject(DB.read('marks', {}))); },
   save(m) { DB.save('marks', m); },
   isBookmarked(id) { return this.get().bm.includes(id); },
   toggleBookmark(id) {
@@ -2957,7 +2964,7 @@ const Marks = {
 };
 
 const Prayers = {
-  get() { return DB.read('prayers', []) || []; },
+  get() { return asArray(DB.read('prayers', [])); },
   save(p) { DB.save('prayers', p); },
   add(text) {
     const p = this.get();
@@ -3202,6 +3209,11 @@ const App = {
 };
 
 /* ---------------- 유틸 ---------------- */
+/* 저장된 값의 모양을 안전하게 다루는 도우미 — 예전 판·가져온 백업이
+   다른 모양으로 들어와도 화면이 멈추지 않게 한다. */
+const asArray = v => Array.isArray(v) ? v : [];
+const asObject = v => (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* 빈 화면 안내 — 무엇이 없는지 + 어떻게 채우는지 + 바로 갈 수 있는 버튼 */
@@ -3815,6 +3827,7 @@ const Deep = {
 
 window.App = App; window.DB = DB; window.Bible = Bible; window.BOOKS = BOOKS;
 window.BOOK_BY_ID = BOOK_BY_ID; window.Stats = Stats; window.Settings = Settings;
+window.asArray = asArray; window.asObject = asObject;
 window.Marks = Marks; window.Prayers = Prayers; window.esc = esc; window.emptyCard = emptyCard; window.qs = qs; window.qsa = qsa;
 window.Theme = Theme; window.todayKey = todayKey; window.refId = refId; window.parseId = parseId;
 window.VOTD = VOTD; window.mulberry32 = mulberry32; window.fmtDateKo = fmtDateKo; window.WEEK = WEEK;
@@ -6116,7 +6129,12 @@ const Plans = {
   },
   meta(t) { return this.META[t] || this.META.y1; },
 
-  get() { return DB.read('plan', null); },
+  get() {
+    const p = DB.read('plan', null);
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+    if (!Array.isArray(p.done) || !Array.isArray(p.counts)) return null;
+    return p;
+  },
   save(p) { DB.save('plan', p); },
   active() {
     const p = this.get();
@@ -6858,7 +6876,9 @@ const Sermons = {
       const oldest = auto.length ? auto[auto.length - 1].d : '';
       if (oldest && k > oldest) return;
       seen[k] = 1;
-      merged.push({ id: s.id, t: s.t, ref: s.ref || '', d: k, auto: false });
+      /* 손으로 넣은(자동 수집 전) 설교에도 성도가 적은 제목을 그대로 적용 */
+      const mineM = this.titleOf(s.id);
+      merged.push({ id: s.id, t: mineM || s.t, mine: !!mineM, ref: s.ref || '', d: k, auto: false });
     });
     return merged.slice(0, 8);
   },
@@ -8461,7 +8481,7 @@ window.PEOPLE = PEOPLE; window.People = People;
 'use strict';
 
 const SermonNotes = {
-  get() { return (DB.read('sermonNotes', []) || []); },
+  get() { return (window.asArray ? asArray(DB.read('sermonNotes', [])) : (DB.read('sermonNotes', []) || [])) .filter(n => n && typeof n === 'object'); },
   save(list) { DB.save('sermonNotes', list); },
 
   add(note) {
@@ -8645,7 +8665,7 @@ const StatsUI = {
     const chapters = this.chapterMap();
     const qt = (DB.read('qt', {}) || {});
     const m = Marks.get();
-    const plans = DB.read('plan', null);
+    const plans = (window.Plans ? Plans.get() : DB.read('plan', null));
     const courses = (DB.read('courseProgress', {}) || {});
     const mem = (DB.read('memory', {}) || {});
     const prayers = Prayers.get();
@@ -8664,7 +8684,7 @@ const StatsUI = {
       prayersAnswered: prayers.filter(p => p.done).length,
       qtDone: Object.values(qt).filter(x => x.done).length,
       qtStreak: QT.streak(),
-      planPct: plans ? Math.round(Math.min(plans.done.length, plans.counts.length) / plans.counts.length * 100) : null,
+      planPct: (plans && plans.done && plans.counts && plans.counts.length) ? Math.round(Math.min(plans.done.length, plans.counts.length) / plans.counts.length * 100) : null,
       coursesDone: Object.values(courses).reduce((a, c) => a + ((c.done || []).length), 0),
       memoryMastered: Object.values(mem).filter(x => (x.level || 0) >= 3).length,
       sermonNotes: notes.length,
@@ -9833,7 +9853,7 @@ const Transcribe = {
     ];
   },
 
-  log() { return (DB.read('transcripts', []) || []); },
+  log() { return (window.asArray ? asArray(DB.read('transcripts', [])) : (DB.read('transcripts', []) || [])).filter(r => r && typeof r === 'object'); },
 
   /* 공백 정규화: 비교 기준 */
   norm(s) { return String(s).replace(/\s+/g, ' ').replace(/\u00a0/g, ' ').trim(); },
@@ -10673,7 +10693,12 @@ const WORSHIP_DEFAULT = [
 
 const Worship = {
   lib: WORSHIP_LIB,
-  get() { return DB.read('worshipSet', null) || { title: '주일 예배 찬양', date: todayKey(), leader: '', songs: WORSHIP_DEFAULT.slice() }; },
+  get() {
+    const d = { title: '주일 예배 찬양', date: todayKey(), leader: '', songs: WORSHIP_DEFAULT.slice() };
+    const v = DB.read('worshipSet', null);
+    if (!v || typeof v !== 'object' || Array.isArray(v) || !Array.isArray(v.songs)) return d;
+    return v;
+  },
 
   /* 홈 콘티 요약용 */
   summary() {
@@ -11333,7 +11358,12 @@ window.DEVOTIONS = DEVOTIONS; window.Devotional = Devotional;
 'use strict';
 
 const Gratitude = {
-  all() { return (DB.read('gratitude', {}) || {}); },     // { 'YYYY-MM-DD': ['감사1','감사2'] }
+  all() {                                                 // { 'YYYY-MM-DD': ['감사1','감사2'] }
+    const raw = (window.asObject ? asObject(DB.read('gratitude', {})) : (DB.read('gratitude', {}) || {}));
+    const out = {};
+    Object.keys(raw).forEach(k => { const v = raw[k]; if (Array.isArray(v)) out[k] = v; else if (typeof v === 'string' && v.trim()) out[k] = [v]; });
+    return out;
+  },
 
   todayItems() {
     const a = this.all();
@@ -11698,7 +11728,12 @@ const Attendance = {
     { id: 'home',   name: '가정예배',   time: '저녁',  days: [],  note: '매월 마지막 주' }
   ],
 
-  get() { return DB.read('attend', {}) || {}; },       // { 'YYYY-MM-DD': ['dawn','sun1'] }
+  get() {                                              // { 'YYYY-MM-DD': ['dawn','sun1'] }
+    const raw = window.asObject ? asObject(DB.read('attend', {})) : (DB.read('attend', {}) || {});
+    const out = {};
+    Object.keys(raw).forEach(k => { out[k] = Array.isArray(raw[k]) ? raw[k] : []; });
+    return out;
+  },
   save(v) { DB.save('attend', v); },
 
   has(date, sid) {
@@ -12367,13 +12402,23 @@ const FaithCal = {
       }).join('<br>') : '')}
       ${sec('말씀 읽음', verses.length ? verses.length + '절 읽음' : '')}
       ${sec('감사', grat.length ? grat.map(g => '· ' + esc(g)).join('<br>') : '')}
+      ${(qt && qt.done) || att.length || verses.length || grat.length ? '' : `
+        <div class="lib-empty" style="padding:16px;margin-top:10px;line-height:1.7">
+          이 날은 남긴 기록이 없어요.<br>말씀을 읽거나 QT·감사·예배를 남기면 여기에 쌓입니다
+        </div>`}
       <div style="margin-top:14px">
-        <button class="btn btn-ghost" id="fcGo" style="width:100%">이 날 말씀 보기</button>
+        <button class="btn btn-ghost" id="fcGo" style="width:100%">${verses.length ? '이 날 읽은 말씀 보기' : '이 날 말씀 보기'}</button>
       </div>`;
     App.sheet({ title: '하루 기록', body, onMount: (bd) => {
       bd.querySelector('#fcGo').onclick = () => {
+        /* 그 날 읽은 곳이 있으면 그 자리로, 없으면 마지막으로 읽던 곳으로 */
+        let pos = Stats.getLastPos();
+        if (verses.length) {
+          const p0 = parseId(verses[verses.length - 1]) || parseId(verses[0]);
+          if (p0 && p0.b) pos = { b: p0.b, c: p0.c || 1, v: p0.v || 1 };
+        }
         App.closeSheet();
-        setTimeout(() => { Feed.jumpTo(Stats.getLastPos()); App.go('feed'); }, 200);
+        setTimeout(() => { Feed.jumpTo(pos); App.go('feed'); }, 200);
       };
     }});
   }
@@ -12468,7 +12513,7 @@ const Listen = {
       <div class="sheet-label" style="margin-top:16px">듣기 속도</div>
       <div class="ls-chips" id="lsRate">
         ${[[0.75,'느리게'],[1,'보통'],[1.25,'조금 빠르게'],[1.5,'빠르게']].map(([r,n]) =>
-          `<button class="ls-chip ${Math.abs(this.cfg().rate - r) < .01 ? 'on' : ''}" data-rate="${r}">${n}</button>`).join('')}
+          `<button class="ls-chip ${Math.abs((this.state.rate || 1) - r) < .01 ? 'on' : ''}" data-rate="${r}">${n}</button>`).join('')}
       </div>
 
       <div class="card" style="padding:13px 15px;margin-top:16px;display:flex;align-items:center;justify-content:space-between">
@@ -12633,6 +12678,8 @@ const Listen = {
         }
       };
 
+      /* 지난번에 고른 속도를 다시 읽어 칩 표시와 실제 읽기 속도를 맞춘다 */
+      try { const prefRate = Number(DB.read('listenRatePref', 1)) || 1; if (prefRate > 0) this.state.rate = prefRate; } catch (e) { }
       bd.querySelectorAll('[data-rate]').forEach(btn => btn.onclick = () => {
         const r = parseFloat(btn.dataset.rate);
         this.state.rate = r;
@@ -12980,7 +13027,7 @@ const WrapUp = {
     const s = State.get();
     const marks = Marks.get();
     const prayers = Prayers.get();
-    const plan = DB.read('plan', null);
+    const plan = (window.Plans ? Plans.get() : DB.read('plan', null));
     const yy = String(this.YEAR);
 
     // 올해 읽은 장 (state.chapters: { '43:3': true } 형식이면 날짜 정보 없음 → 전체 합계로 대체)
@@ -12990,14 +13037,15 @@ const WrapUp = {
     const yearDays = days.filter(k => k.startsWith(yy) && (s.days[k] || []).length).length;
 
     // 예배 출석
-    const att = (DB.read('attend', {}) || {});
+    const att = (window.Attendance ? Attendance.get() : (DB.read('attend', {}) || {}));
     const attTotal = Object.values(att).reduce((a, l) => a + (Array.isArray(l) ? l.length : 0), 0) || 0;
-    const attDays = Object.keys(att).filter(d => (att[d] || []).length).length;
+    const attDays = Object.keys(att).filter(d => (Array.isArray(att[d]) ? att[d] : []).length).length;
     const sunSet = new Set(Object.keys(att).filter(d => {
       const wd = new Date(d + 'T12:00:00').getDay();
-      return wd === 0 && att[d].some(x => x === 'sun1' || x === 'sun2' || x === 'seve');
+      const list = Array.isArray(att[d]) ? att[d] : [];
+      return wd === 0 && list.some(x => x === 'sun1' || x === 'sun2' || x === 'seve');
     }));
-    const bestAtt = Object.keys(att).length ? Math.max(...Object.values(att).map(l => (l || []).length)) : 0;
+    const bestAtt = Object.keys(att).length ? Math.max(...Object.values(att).map(l => (Array.isArray(l) ? l : []).length)) : 0;
 
     // 말씀 · 기록
     const bm = (marks.bm || []).length || 0;
@@ -14129,6 +14177,10 @@ const SettingsUI = {
             <div><div class="si-t">앱 버전 · 소리 진단</div><div class="si-s" id="verRowSub">한빛성경</div></div>
             <button class="btn-text" id="openDiagBtn">진단 보기</button>
           </div>
+          <div class="set-item">
+            <div><div class="si-t">앱 업데이트</div><div class="si-s" id="updSub">새로 올린 판이 늦게 뜨면 여기를 눌러주세요</div></div>
+            <button class="btn-text" id="updBtn">확인</button>
+          </div>
         </div>
       </div>
 
@@ -14172,6 +14224,31 @@ const SettingsUI = {
         const mv = f && String(f.textContent).match(/v[0-9]+\.[0-9]+/);
         vs.textContent = '한빛성경 ' + (mv ? mv[0] : '') + ' · 주소로 열면 자동 업데이트';
       }
+      /* 업데이트 확인 — 서비스 워커에게 새 판을 물어보고, 있으면 새로 열기 */
+      const ub = el.querySelector('#updBtn');
+      const us = el.querySelector('#updSub');
+      if (ub) ub.onclick = async () => {
+        ub.disabled = true; ub.textContent = '확인 중…';
+        const done = (msg) => { if (us) us.textContent = msg; ub.disabled = false; ub.textContent = '확인'; };
+        try {
+          if (!('serviceWorker' in navigator)) return done('이 브라우저는 자동 업데이트를 지원하지 않아요');
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (!reg) return done('앱을 주소로 한 번 열면 자동 업데이트가 켜져요');
+          await reg.update();
+          await new Promise(r => setTimeout(r, 1200));
+          if (reg.waiting || reg.installing) {
+            if (us) us.textContent = '새 버전을 받았어요 — 잠시 뒤 새로 열립니다';
+            try { (reg.waiting || reg.installing).postMessage('skipWaiting'); } catch (e) { }
+            setTimeout(() => location.reload(), 700);
+          } else {
+            const f = document.querySelector('.foot-dim');
+            const mv = f && String(f.textContent).match(/v[0-9]+\.[0-9]+/);
+            done('이미 최신 버전이에요' + (mv ? ' (' + mv[0] + ')' : ''));
+            App.toast('최신 버전이에요 ' + (mv ? mv[0] : ''));
+          }
+        } catch (e) { done('확인하지 못했어요 — 잠시 뒤 다시 눌러주세요'); }
+      };
+
       const db = el.querySelector('#openDiagBtn');
       if (db) db.onclick = () => { App.closeSheet(); setTimeout(() => (window.Diag ? Diag.open() : App.toast('진단을 불러오지 못했어요')), 300); };
 
@@ -14372,36 +14449,31 @@ const SettingsUI = {
       try {
         const d = JSON.parse(r.result);
         if (d.app !== 'hanbit-bible') throw new Error('not ours');
-        if (d.settings) DB.saveNow('settings', d.settings);
-        if (d.marks) DB.saveNow('marks', d.marks);
-        if (d.prayers) DB.saveNow('prayers', d.prayers);
+        /* 가져온 자료의 모양이 어긋나면 그 항목만 건너뛴다 — 앱이 멈추지 않게 */
+        const SHAPE = {
+          settings: 'obj', marks: 'obj', prayers: 'arr', state: 'obj', searches: 'arr',
+          qt: 'obj', memory: 'obj', courseProgress: 'obj', sermonNotes: 'arr',
+          quizHistory: 'arr', transcripts: 'arr', nbProgress: 'obj', worshipSet: 'obj',
+          devotionNotes: 'obj', devotionPlan: 'obj', gratitude: 'obj', attend: 'obj',
+          advent: 'obj', talent: 'obj', sermonTitles: 'obj', churchEvents: 'arr',
+        };
+        let skipped = 0;
+        Object.keys(SHAPE).forEach(k => {
+          if (d[k] === undefined || d[k] === null) return;
+          const v = d[k];
+          const isObj = v && typeof v === 'object' && !Array.isArray(v);
+          const okShape = SHAPE[k] === 'arr' ? Array.isArray(v) : isObj;
+          if (okShape) DB.saveNow(k, v); else skipped++;
+        });
+        if (d.quizBest != null) DB.saveNow('quizBest', Number(d.quizBest) || 0);
+        if (d.avatar != null) DB.saveNow('avatar', d.avatar);
         if (d.plan !== undefined) DB.saveNow('plan', d.plan);
-        if (d.state) DB.saveNow('state', d.state);
-        if (d.searches) DB.saveNow('searches', d.searches);
-        if (d.qt) DB.saveNow('qt', d.qt);
-        if (d.memory) DB.saveNow('memory', d.memory);
-        if (d.courseProgress) DB.saveNow('courseProgress', d.courseProgress);
-        if (d.sermonNotes) DB.saveNow('sermonNotes', d.sermonNotes);
-        if (d.quizBest) DB.saveNow('quizBest', d.quizBest);
-        if (d.quizHistory) DB.saveNow('quizHistory', d.quizHistory);
-        if (d.transcripts) DB.saveNow('transcripts', d.transcripts);
-        if (d.nbProgress) DB.saveNow('nbProgress', d.nbProgress);
-        if (d.worshipSet) DB.saveNow('worshipSet', d.worshipSet);
-        if (d.devotionNotes) DB.saveNow('devotionNotes', d.devotionNotes);
-        if (d.devotionPlan) DB.saveNow('devotionPlan', d.devotionPlan);
-        if (d.gratitude) DB.saveNow('gratitude', d.gratitude);
-        if (d.attend) DB.saveNow('attend', d.attend);
-        if (d.advent) DB.saveNow('advent', d.advent);
-        if (d.avatar) DB.saveNow('avatar', d.avatar);
-        if (Array.isArray(d.churchEvents)) DB.saveNow('churchEvents', d.churchEvents);
-        if (d.talent) DB.saveNow('talent', d.talent);
-        if (d.sermonTitles) DB.saveNow('sermonTitles', d.sermonTitles);
         if (d.printOrder !== undefined) DB.saveNow('printOrder', d.printOrder);
         if (d.homeQuick !== undefined) DB.saveNow('homeQuick', Array.isArray(d.homeQuick) ? d.homeQuick : null);
         Theme.apply(); Home.refresh(); if (window.Library) Library.refreshMy();
         if (window.Church && Church.refresh) Church.refresh();
         App.closeSheet();
-        App.toast('기록을 가져왔어요 ✓');
+        App.toast(skipped ? '기록을 가져왔어요 ✓ (' + skipped + '개 항목은 모양이 달라 건너뜀)' : '기록을 가져왔어요 ✓', 2600);
       } catch (e) {
         App.toast('한빛성경 백업 파일이 아니에요');
       }
@@ -14712,6 +14784,17 @@ window.SettingsUI = SettingsUI;
           });
         });
         reg.update().catch(() => {});
+        /* 앱을 다시 열 때(홈 화면에서 돌아올 때)마다 새 판 확인 */
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') reg.update().catch(() => {});
+        });
+        setInterval(() => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); }, 30 * 60 * 1000);
+        /* 새 판으로 바뀌면 한 번만 새로 열기 */
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (sessionStorage.getItem('hb_swReloaded')) return;
+          sessionStorage.setItem('hb_swReloaded', '1');
+          setTimeout(() => location.reload(), 300);
+        });
       }).catch(() => {});
     }
 
