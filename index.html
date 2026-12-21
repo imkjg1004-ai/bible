@@ -1407,10 +1407,29 @@ svg{display:block}
 .qp-item.on .qp-ic{background:rgba(255,255,255,.55); color:var(--gold)}
 .qp-tt{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; text-align:left}
 .qp-t{font-size:12.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.qp-used{display:inline-block; margin-right:4px; padding:0 5px; border-radius:6px;
+  background:rgba(168,122,46,.2); color:var(--gold); font-size:9px; font-weight:900; letter-spacing:.02em;
+  vertical-align:1px; line-height:1.5}
 .qp-s{font-size:10.5px; color:var(--text2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .qp-ck{width:18px; height:18px; flex:none; border-radius:50%; border:1.5px solid var(--line2);
   display:flex; align-items:center; justify-content:center; color:transparent}
 .qp-item.on .qp-ck{background:var(--gold); border-color:var(--gold); color:#fff}
+/* 홈에 놓이는 차례 — 칸을 누르면 맨 앞으로 */
+.qp-strip{display:flex; flex-wrap:wrap; align-items:center; gap:6px; padding:0 0 10px; margin:0 0 4px;
+  border-bottom:1px dashed var(--line)}
+.qp-strip-lb{flex:none; font-size:10.5px; font-weight:800; color:var(--gold); letter-spacing:.02em}
+.qp-chip{flex:none; display:inline-flex; align-items:center; gap:4px; padding:5px 10px 5px 6px; border-radius:999px;
+  background:var(--gold-soft); border:1px solid rgba(168,122,46,.35); color:var(--text);
+  font-family:inherit; font-size:11.5px; font-weight:700; white-space:nowrap}
+.qp-chip b{width:15px; height:15px; border-radius:50%; background:var(--gold); color:#fff;
+  font-size:9.5px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; flex:none}
+.qp-chip:active{background:rgba(168,122,46,.22)}
+.qp-strip-tip{flex:none; font-size:10.5px; color:var(--text2); margin-left:2px}
+.qp-actions .btn.is-off{opacity:.45; pointer-events:none}
+.qp-no{flex:none; min-width:0; font-size:10px; font-weight:900; color:var(--gold)}
+.qp-item.on .qp-no{width:15px; height:15px; border-radius:50%; background:rgba(168,122,46,.18);
+  display:inline-flex; align-items:center; justify-content:center}
+
 .qp-actions{position:fixed; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:600px; z-index:2;
   padding:10px 18px calc(14px + env(safe-area-inset-bottom));
   background:var(--bg2); border-top:1px solid var(--line); box-shadow:0 -12px 26px rgba(0,0,0,.4)}
@@ -2176,7 +2195,7 @@ body.sheet-open .toast{bottom:auto; top:max(72px, env(safe-area-inset-top, 0px) 
         <footer class="home-footer">
           <div>성경 본문 · 개역한글 (1961, 대한성서공회)</div>
           <div>논산한빛교회 · 충남 논산시 체육로 74 · 041-736-1457</div>
-          <div class="foot-dim">Soli Deo Gloria ✦ 한빛성경 v1.65</div>
+          <div class="foot-dim">Soli Deo Gloria ✦ 한빛성경 v1.66</div>
         </footer>
       </div>
     </section>
@@ -2729,8 +2748,21 @@ const DB = (() => {
   const timers = new Map();
   const pending = new Map();
 
+  /* 저장 실패(폰 저장 공간이 꽉 참) — 말없이 사라지지 않게 한 번은 꼭 알려 준다 */
+  let saveWarned = false;
   const writeNow = (k, v) => {
-    try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) { console.warn('save fail', e); }
+    try { localStorage.setItem(P + k, JSON.stringify(v)); }
+    catch (e) {
+      console.warn('save fail', e);
+      if (!saveWarned) {
+        saveWarned = true;
+        try {
+          if (window.App && App.toast) {
+            App.toast('폰 저장 공간이 가득 찼어요 — 기록 내보내기(백업)로 파일을 만들어 두시고, 오래된 기록을 정리해 주세요', 6000);
+          }
+        } catch (_) { }
+      }
+    }
   };
 
   const flushKey = (k) => {
@@ -3192,6 +3224,18 @@ const VOTD_POOL = [
   { b: 66, c: 3, v: 20, tag: '문 앞에 서신 주님' }, { b: 66, c: 21, v: 4, tag: '위로' },
   { b: 44, c: 1, v: 8, tag: '성령의 능력' }, { b: 44, c: 4, v: 12, tag: '유일한 구원' },
 ];
+/* 성탄(12/24~25)에 먼저 보여 줄 본문 — 그날다운 말씀 */
+const VOTD_XMAS = [
+  { b: 23, c: 9, v: 6, tag: '한 아기' },
+  { b: 42, c: 2, v: 11, tag: '구주가 나셨다' },
+  { b: 42, c: 2, v: 14, tag: '영광·평화' },
+  { b: 40, c: 1, v: 23, tag: '임마누엘' },
+  { b: 23, c: 7, v: 14, tag: '임마누엘' },
+  { b: 43, c: 1, v: 14, tag: '말씀이 육신이 되어' },
+  { b: 43, c: 3, v: 16, tag: '사랑' },
+  { b: 45, c: 8, v: 28, tag: '우리를 위하여' }
+];
+
 const VOTD = {
   /* 날짜 시드 — 같은 날이면 늘 같은 말씀 (QT 기본값) */
   today() {
@@ -3200,6 +3244,23 @@ const VOTD = {
     const rnd = mulberry32(days * 7919 + 13);
     const idx = Math.floor(rnd() * VOTD_POOL.length);
     return VOTD_POOL[idx];
+  },
+  /* 오늘이 성탄(12/24~25)인가 — 그날은 성탄 본문을 먼저 보여 준다 */
+  isChristmas() {
+    const d = new Date();
+    return d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25);
+  },
+  _xmas: null,
+  /* 성탄 본문 중 하나 (그날 안에서는 같은 말씀 유지) */
+  pickXmas() {
+    if (this._xmas != null && VOTD_XMAS[this._xmas]) return VOTD_XMAS[this._xmas];
+    let cur = null;
+    try { cur = sessionStorage.getItem('votdXmas'); } catch (e) {}
+    if (cur != null && VOTD_XMAS[+cur]) { this._xmas = +cur; return VOTD_XMAS[this._xmas]; }
+    const i = Math.floor(Math.random() * VOTD_XMAS.length);
+    this._xmas = i;
+    try { sessionStorage.setItem('votdXmas', String(i)); } catch (e) {}
+    return VOTD_XMAS[i];
   },
   /* 앱을 열 때마다 새로 뽑는 '오늘의 말씀' — 98구절 풀에서 무작위 */
   random() {
@@ -3212,6 +3273,7 @@ const VOTD = {
      한 번 연 뒤에는 새로고침해도 같은 말씀이 유지된다
      (저장·공유를 눌렀을 때 화면의 구절과 다른 구절이 담기는 일을 막음) */
   pick() {
+    if (this.isChristmas()) return this.pickXmas();
     if (this._pick != null && VOTD_POOL[this._pick]) return VOTD_POOL[this._pick];
     // 같은 세션(새로고침 포함)에서 이미 뽑은 구절이 있으면 그대로 사용
     let cur = null;
@@ -3229,6 +3291,13 @@ const VOTD = {
   },
   /* 새 말씀으로 (↻ 버튼) */
   renew() {
+    if (this.isChristmas()) {
+      let i = Math.floor(Math.random() * VOTD_XMAS.length);
+      if (i === this._xmas) i = (i + 1) % VOTD_XMAS.length;
+      this._xmas = i;
+      try { sessionStorage.setItem('votdXmas', String(i)); } catch (e) {}
+      return VOTD_XMAS[i];
+    }
     try { sessionStorage.removeItem('votdCur'); } catch (e) {}
     this._pick = null;
     return this.pick();
@@ -3244,6 +3313,7 @@ const VOTD = {
   },
   /* 오늘의 말씀 중 아직 안 본 다른 구절 */
   another() {
+    if (this.isChristmas()) return this.renew();     // 성탄에는 성탄 본문 중에서
     const cur = this._pick != null ? this._pick : -1;
     let i = cur;
     for (let k = 0; k < 12 && i === cur; k++) i = Math.floor(Math.random() * VOTD_POOL.length);
@@ -3717,7 +3787,9 @@ const QUICK_CATALOG = [
   { id: 'qt', t: '오늘의 QT', cls: 'q-gold', sub: () => { try { return QT.done(todayKey()) ? '완료 ✓' : '묵상 시작'; } catch (e) { return '묵상'; } }, ic: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="m9 8 1.6 1.6L14 6.2"/>' },
   { id: 'prayer', t: '기도노트', cls: 'q-rose', sub: () => { try { const n = Prayers.pendingCount(); return n ? n + '개 기도 중' : '기도 적기'; } catch (e) { return '기도'; } }, ic: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>' },
   { id: 'gratitude', t: '감사 일기', cls: 'q-rose', sub: () => { try { return '오늘 ' + Gratitude.todayItems().filter(Boolean).length + '가지'; } catch (e) { return '감사 적기'; } }, ic: '<path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/><circle cx="12" cy="12" r="3"/>' },
-  { id: 'plan', t: '통독표', cls: 'q-green', sub: () => { try { const p = Plans.active(); return p ? Math.round(Plans.progress(p) * 100) + '% 진행' : '1년·90일·30일'; } catch (e) { return '통독'; } }, ic: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>' },
+  { id: 'plan', t: '통독표', cls: 'q-green', sub: () => { try { const p = Plans.active(); if (!p) return new Date().getMonth() === 0 ? '새해 통독 시작' : '1년·90일·30일';
+      const pc = Plans.progress(p);
+      return pc >= 1 ? '100% 완주 🎉' : Math.round(pc * 100) + '% 진행'; } catch (e) { return '통독'; } }, ic: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>' },
   { id: 'memory', t: '말씀 암송', cls: 'q-violet', sub: () => '3단계', ic: '<path d="M12 3a4 4 0 0 0-4 4v1a3 3 0 0 0 0 6v1a4 4 0 0 0 8 0v-1a3 3 0 0 0 0-6V7a4 4 0 0 0-4-4z"/><path d="M12 6v12"/>' },
   { id: 'quiz', t: '성경 퀴즈', cls: 'q-violet', sub: () => { try { return QUIZ_QUESTIONS.length + '문제'; } catch (e) { return '퀴즈'; } }, ic: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7"/><circle cx="12" cy="17" r=".6"/>' },
   { id: 'people', t: '인물 사전', cls: 'q-blue', sub: () => { try { return PEOPLE.length + '명'; } catch (e) { return '인물'; } }, ic: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>' },
@@ -3882,6 +3954,35 @@ const Home = {
     ]
   },
 
+  /* 절기 인사 — 성탄(12/24~25)과 새해(12/31~1/1)에는 그날다운 인사를 먼저 */
+  SPECIAL: {
+    christmas: [
+      '성탄의 기쁨이<br>{who}의 집에 가득하기를',
+      '{who}, 오늘 우리를 위해<br>오신 아기 예수님을 기뻐해요',
+      '빛으로 오신 주님,<br>{who}의 마음에도 오늘 밤',
+      '메리 크리스마스, {who}<br>주님이 함께하십니다',
+      '구유에 누이신 아기,<br>{who}에게 참 평안을',
+      '이 밤의 별빛처럼,<br>{who}의 마음에도 은혜를',
+      '평화의 왕이 오셨어요.<br>{who}, 기쁨으로 맞이해요'
+    ],
+    newyear: [
+      '새해에도 변함없는 은혜,<br>{who}',
+      '{who}, 새해 첫 마음을<br>주님께 올려드려요',
+      '한 해를 지나 새해로,<br>주님이 함께 걸으십니다, {who}',
+      '새해의 첫걸음도<br>말씀과 함께, {who}',
+      '올해도 주님의 인자하심,<br>{who}, 새해 복 많이 받으세요'
+    ]
+  },
+
+  /* 오늘 절기에 맞는 인사말 묶음 (없으면 null) */
+  specialPool(now) {
+    const d = now || new Date();
+    const m = d.getMonth() + 1, day = d.getDate();
+    if (m === 12 && (day === 24 || day === 25)) return this.SPECIAL.christmas;
+    if ((m === 12 && day === 31) || (m === 1 && day === 1)) return this.SPECIAL.newyear;
+    return null;
+  },
+
   /* 이번 실행에서 뽑힌 인사말 (앱을 다시 열면 새로 뽑힌다) */
   _greet: null,
 
@@ -3892,7 +3993,7 @@ const Home = {
       const h = new Date().getHours();
       const slot = h < 5 ? 'dawn' : h < 9 ? 'morning' : h < 12 ? 'forenoon'
         : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night';
-      const pool = this.GREETINGS[slot] || this.GREETINGS.afternoon;
+      const pool = this.specialPool() || this.GREETINGS[slot] || this.GREETINGS.afternoon;
       const last = sessionStorage.getItem('hb_lastGreet');
       let pick = 0;
       for (let k = 0; k < 8; k++) {
@@ -3962,16 +4063,28 @@ const Home = {
     });
   },
 
+  /* 카드 폭이 좁으면(작은 폰) 더 짧게 적는다 — 중간에서 잘리지 않게 */
+  _narrow(el) {
+    try {
+      const card = el.closest('.worship-card');
+      const w = card ? card.clientWidth : 0;
+      if (w > 0) return w < 160;
+    } catch (e) { }
+    return window.innerWidth < 360;
+  },
+
   /* 이번 주 찬양 콘티 요약 */
   renderWorshipCard() {
     const sub = document.getElementById('worshipSub');
     if (!sub || !window.Worship) return;
     const s = Worship.summary();
     const d = new Date(s.date + 'T00:00:00');
-    const parts = [`${d.getMonth() + 1}월 ${d.getDate()}일`, `${s.count}곡`];
-    if (s.empty) parts.push(`${s.empty}곡 미정`);
-    if (s.first) parts.push(s.first);
-    sub.textContent = parts.join(' · ');
+    const day = `${d.getMonth() + 1}/${d.getDate()}`;
+    sub.textContent = [day, `${s.count}곡`].join(' · ');
+    const full = [`${d.getMonth() + 1}월 ${d.getDate()}일`, `${s.count}곡`];
+    if (s.empty) full.push(`${s.empty}곡 미정`);
+    if (s.first) full.push(s.first);
+    sub.title = full.join(' · ');
   },
 
   /* 달란트 버튼 상태 (일수 / 오늘 완료 표시) */
@@ -4026,6 +4139,7 @@ const Home = {
 
   openQuick(q) {
     if (!q) return;
+    this.logUse(q);
     if (q === 'feed') { Feed.jumpTo(Stats.getLastPos()); App.go('feed'); }
     else if (q === 'search' || q === 'word') App.go('word');
     else if (q === 'prayer') Library.openPrayers();
@@ -4052,6 +4166,34 @@ const Home = {
     else if (q === 'listen') { const p2 = Stats.getLastPos(); if (window.Listen) Listen.open(p2.b, p2.c, p2.v); }
   },
 
+  /* 어떤 칸을 자주 여는지 — 편집 화면에서 「자주」로 알려 주려고 조용히 센다 */
+  USE_ALIAS: { prayers: 'prayer', plans: 'plan', word: 'search' },
+  logUse(id) {
+    if (!id) return;
+    const key = this.USE_ALIAS[id] || id;
+    if (!QUICK_CATALOG.some(c => c.id === key)) return;   // 바로가기에 없는 기능은 세지 않음
+    try {
+      const all = DB.read('quickUse', {}) || {};
+      const rec = all[key] || { n: 0, t: 0 };
+      rec.n = Math.min(999, (rec.n || 0) + 1);
+      rec.t = Date.now();
+      all[key] = rec;
+      DB.save('quickUse', all);
+    } catch (e) { }
+  },
+  useCount(id) {
+    try { const r = (DB.read('quickUse', {}) || {})[id]; return r ? r.n || 0 : 0; } catch (e) { return 0; }
+  },
+  /* 많이 쓴 순 상위 3개 (2번 이상 쓴 것만) */
+  topUsed(k = 3) {
+    let all = {};
+    try { all = DB.read('quickUse', {}) || {}; } catch (e) { }
+    return Object.keys(all)
+      .filter(id => (all[id].n || 0) >= 2)
+      .sort((a, b) => (all[b].n || 0) - (all[a].n || 0))
+      .slice(0, k);
+  },
+
   /* 고르는 화면 — 지금 고른 것이 위에 오도록 정렬 */
   openQuickEditor() {
     const picked = this.quickIds();
@@ -4059,18 +4201,20 @@ const Home = {
     const rows = order.map(id => {
       const c = QUICK_CATALOG.find(x => x.id === id);
       if (!c) return '';
-      const on = picked.includes(id);
       let sub = '';
       try { sub = typeof c.sub === 'function' ? c.sub() : (c.sub || ''); } catch (e) { sub = ''; }
-      return `<button class="qp-item ${on ? 'on' : ''}" data-qp="${c.id}" aria-pressed="${on ? 'true' : 'false'}">
+      const used = this.topUsed().includes(c.id);
+      return `<button class="qp-item" data-qp="${c.id}" aria-pressed="false">
         <span class="qp-ic ${c.cls}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${c.ic}</svg></span>
-        <span class="qp-tt"><span class="qp-t">${esc(c.t)}</span>${sub ? `<span class="qp-s">${esc(sub)}</span>` : ''}</span>
+        <span class="qp-tt"><span class="qp-t">${esc(c.t)}</span><span class="qp-s">${used ? '<span class="qp-used">자주</span>' : ''}${esc(sub)}</span></span>
+        <span class="qp-no" aria-hidden="true"></span>
         <span class="qp-ck" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 18 19 6.5"/></svg></span>
       </button>`;
     }).join('');
     App.sheet({
       title: '홈 바로가기 고르기',
-      body: `<div class="my-tip" style="margin:0 0 14px">홈 화면에 두고 싶은 칸을 눌러 고르세요. <b>${QUICK_MAX}개까지</b> 고를 수 있어요.<br>지금 <b id="qpCount">${picked.length}</b>개 선택됨 · 누른 순서대로 홈에 놓여요</div>
+      body: `<div class="my-tip" style="margin:0 0 12px">홈 화면에 두고 싶은 칸을 눌러 고르세요. <b>${QUICK_MAX}개까지</b> 고를 수 있어요.<br>지금 <b id="qpCount">${picked.length}</b>개 선택됨 · 누른 순서대로 홈에 놓여요</div>
+        <div class="qp-strip" id="qpStrip"></div>
         <div class="qp-grid">${rows}</div>
         <div class="qp-spacer"></div>
         <div class="btn-row qp-actions">
@@ -4080,24 +4224,54 @@ const Home = {
       onMount: (el) => {
         let sel = picked.slice();
         const countEl = el.querySelector('#qpCount');
+        const strip = el.querySelector('#qpStrip');
+
+        const paint = () => {
+          if (countEl) countEl.textContent = sel.length;
+          const saveBtn = el.querySelector('#qpSave');
+          if (saveBtn) {
+            const none = sel.length === 0;
+            saveBtn.disabled = none;
+            saveBtn.setAttribute('aria-disabled', none ? 'true' : 'false');
+            saveBtn.classList.toggle('is-off', none);
+          }
+          el.querySelectorAll('[data-qp]').forEach(x => {
+            const i = sel.indexOf(x.dataset.qp);
+            x.classList.toggle('on', i >= 0);
+            x.setAttribute('aria-pressed', i >= 0 ? 'true' : 'false');
+            const no = x.querySelector('.qp-no');
+            if (no) { no.textContent = i >= 0 ? String(i + 1) : ''; }
+          });
+          if (strip) {
+            strip.innerHTML = sel.length
+              ? `<span class="qp-strip-lb">홈에 놓이는 차례</span>` + sel.map((id, i) => {
+                  const c = QUICK_CATALOG.find(x => x.id === id);
+                  return `<button class="qp-chip" data-move="${id}" title="맨 앞으로"><b>${i + 1}</b>${esc(c ? c.t : id)}</button>`;
+                }).join('') + `<span class="qp-strip-tip">칸을 누르면 맨 앞으로 와요</span>`
+              : `<span class="qp-strip-tip">아래에서 칸을 눌러 고르세요</span>`;
+            strip.querySelectorAll('[data-move]').forEach(ch => ch.onclick = () => {
+              const id = ch.dataset.move;
+              if (sel[0] === id) { App.toast('이미 맨 앞이에요'); return; }
+              sel = [id, ...sel.filter(x => x !== id)];
+              paint();
+              const c = QUICK_CATALOG.find(x => x.id === id);
+              App.toast(`「${c ? c.t : id}」을(를) 맨 앞으로`);
+            });
+          }
+        };
+
         el.querySelectorAll('[data-qp]').forEach(b => b.onclick = () => {
           const id = b.dataset.qp;
-          if (sel.includes(id)) { sel = sel.filter(x => x !== id); }
+          if (sel.includes(id)) sel = sel.filter(x => x !== id);
           else {
             if (sel.length >= QUICK_MAX) { App.toast(`바로가기는 ${QUICK_MAX}개까지 고를 수 있어요`); return; }
             sel.push(id);
           }
-          b.classList.toggle('on', sel.includes(id));
-          b.setAttribute('aria-pressed', sel.includes(id) ? 'true' : 'false');
-          if (countEl) countEl.textContent = sel.length;
+          paint();
         });
         el.querySelector('#qpReset').onclick = () => {
           sel = QUICK_DEFAULT.slice();
-          el.querySelectorAll('[data-qp]').forEach(x => {
-            x.classList.toggle('on', sel.includes(x.dataset.qp));
-            x.setAttribute('aria-pressed', sel.includes(x.dataset.qp) ? 'true' : 'false');
-          });
-          if (countEl) countEl.textContent = sel.length;
+          paint();
           App.toast('기본 칸으로 되돌렸어요 — 저장을 눌러 주세요');
         };
         el.querySelector('#qpSave').onclick = () => {
@@ -4107,6 +4281,7 @@ const Home = {
           this.renderQuick();
           App.toast('홈 바로가기를 바꿨어요');
         };
+        paint();
       }
     });
   },
@@ -4167,7 +4342,12 @@ const Home = {
   refreshCards() {
     const $g = id => document.getElementById(id);
     if (window.Attendance) {
-      const as = $g('attendSub'); if (as) as.textContent = Attendance.summary();
+      const as = $g('attendSub');
+      if (as) {
+        const st0 = Attendance.monthStats();
+        as.textContent = st0.total ? `이번 달 ${st0.total}회` : '기록해 보세요';
+        as.title = Attendance.summary();
+      }
       const ab = $g('attendBadge');
       if (ab) { const wk = Attendance.streakWeeks(); ab.textContent = wk ? wk + '주' : ''; ab.hidden = !wk; }
       const ac = $g('attendCard'); if (ac) ac.onclick = () => Attendance.open();
@@ -4175,7 +4355,14 @@ const Home = {
       if (aq) { const st = Attendance.monthStats(); aq.textContent = st.total ? `이번 달 ${st.total}회` : '이번 주'; }
     }
     if (window.Advent) {
-      const ads = $g('adventSub'); if (ads) ads.textContent = Advent.summary();
+      const ads = $g('adventSub');
+      if (ads) {
+        ads.textContent = Advent.isSeason() ? `${Advent.doneCount()}/24 완료`
+          : (new Date().getMonth() === 11
+              ? (Advent.doneCount() ? `성탄 · ${Advent.doneCount()}/24` : '올해 대림절 마침')
+              : '12월 1~24일');
+        ads.title = Advent.summary();
+      }
       const adb = $g('adventBadge');
       if (adb) { const t = Advent.todayIndex(); adb.textContent = Advent.isSeason() ? t + '일' : ''; adb.hidden = !Advent.isSeason(); }
       const adc = $g('adventCard'); if (adc) adc.onclick = () => Advent.open();
@@ -4188,10 +4375,11 @@ const Home = {
     }
     if (window.WrapUp) {
       const wt = $g('wrapCardTitle'); if (wt) wt.textContent = WrapUp.YEAR + ' 신앙 결산';
-      const ws = $g('wrapSub'); if (ws) ws.textContent = WrapUp.summary();
+      const ws = $g('wrapSub');
+      if (ws) { const full = WrapUp.summary(); ws.textContent = full; ws.title = full; }
       const wc = $g('wrapCard'); if (wc) wc.onclick = () => WrapUp.open();
       const wq = $g('wrapQuickSub');
-      if (wq) { const c = WrapUp.collect(); wq.textContent = c.totalScore ? c.totalScore + '점' : '2026'; }
+      if (wq) { const c = WrapUp.collect(); wq.textContent = c.totalScore ? c.totalScore + '점' : String(WrapUp.YEAR); }
     }
   },
 
@@ -5508,6 +5696,7 @@ const Library = {
     const $ = id => document.getElementById(id);
     qsa('[data-myview]').forEach(b => b.onclick = () => {
       const v = b.dataset.myview;
+      if (window.Home && Home.logUse) Home.logUse(v);   // 「자주 쓰는 칸」 집계
       if (v === 'prayers') this.openPrayers();
       else if (v === 'plans') this.openPlans();
       else if (v === 'bookmarks') this.openBookmarks();
@@ -5934,6 +6123,8 @@ const Plans = {
     return { expected, done, behind: Math.max(0, expected - done), ahead: Math.max(0, done - expected) };
   },
   paceText(plan) {
+    // 다 읽었으면 '앞서 가고 있어요'가 아니라 완주라고 알려 준다
+    if (plan.done.length >= plan.counts.length) return '완주했어요 · 수고하셨어요 🎉';
     const p = this.pace(plan);
     if (!p) return '';
     if (p.behind >= 2) return `${p.behind}일 밀렸어요 · 오늘 분량까지 마치면 따라잡아요`;
@@ -7164,9 +7355,9 @@ const ChurchCal = {
     { date: '2026-12-05', name: '교회 김장', time: '오전 · 4층 식당', tag: '섬김' },
     { date: '2026-12-13', name: '에벤에셀 청소년부 헌신예배', time: '저녁 7시', tag: '청소년' },
     { date: '2026-12-24', name: '성탄전야제', time: '오후 7:30', tag: '성탄' },
-    { date: '2026-12-25', name: '성탄절 예배', time: '오전 10:40 (연합)', tag: '성탄' },
-    { date: '2026-12-31', name: '송구영신예배', time: '저녁 9시', tag: '예배' },
-    { date: '2027-01-01', name: '신년 감사예배', time: '오전 10:40', tag: '예배' },
+    { date: '2026-12-25', name: '성탄축하 예배', time: '오전 11:00', tag: '성탄' },
+    { date: '2026-12-31', name: '송구영신예배', time: '저녁 10:30', tag: '예배' },
+    { date: '2027-01-01', name: '5시간 기도회', time: '오전 10:30', tag: '예배' },
   ],
 
   /* 교회에서 직접 추가한 일정 — 설정에서 넣고 지울 수 있다 */
@@ -7216,8 +7407,27 @@ const ChurchCal = {
     return Math.round((target - now) / 86400000);
   },
 
-  /* 오늘 예배 안내 (요일별) */
+  /* 오늘 예배 안내 (요일별)
+     ★ 그날 주보에 특별 예배(성탄축하·송구영신·신년 감사…)가 있으면
+       '금요예배 오후 8시'보다 그 일정을 먼저 보여 준다. */
   todayService(d = new Date()) {
+    const base = this.weeklyService(d);
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    let sp = null;
+    try {
+      sp = this.allEvents().find(e => e.date === k && /예배|성탄|기도회/.test(String(e.tag || '')) && e.time);
+    } catch (e) { sp = null; }
+    if (!sp) return base;
+    return {
+      name: sp.name,
+      times: [sp.time],
+      note: `오늘의 특별 일정 · ${base.name} ${base.times[0] || ''}`.trim(),
+      special: true
+    };
+  },
+
+  /* 요일별 기본 예배 */
+  weeklyService(d = new Date()) {
     const day = d.getDay();
     const isLastWeek = (() => {
       const nextWeek = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7);
@@ -11072,6 +11282,8 @@ const Gratitude = {
     const a = this.all();
     let n = 0;
     const d = new Date();
+    /* 오늘 아직 적지 않았으면 어제부터 센다 — 아침에 「연속 0일」로 보이지 않게 */
+    if (!(a[todayKey(d)] || []).filter(Boolean).length) d.setDate(d.getDate() - 1);
     for (;;) {
       const k = todayKey(d);
       if ((a[k] || []).filter(Boolean).length) { n++; d.setDate(d.getDate() - 1); }
@@ -11109,9 +11321,10 @@ const Gratitude = {
     const t = this.todayItems().filter(Boolean).length;
     const n = this.count();
     const s = this.streak();
-    sub.textContent = t
-      ? `오늘 ${t}가지 · 연속 ${s}일 · 누적 ${n}가지`
-      : (n ? `연속 ${s}일 · 누적 ${n}가지 · 오늘도 적어보세요` : '오늘 감사한 일을 적어보세요');
+    const full = t ? `오늘 ${t}가지 · 연속 ${s}일 · 누적 ${n}가지`
+                   : (n ? `연속 ${s}일 · 누적 ${n}가지 · 오늘도 적어보세요` : '오늘 감사한 일을 적어보세요');
+    sub.textContent = t ? `오늘 ${t}가지` : (n ? `누적 ${n}가지` : '적어보세요');
+    sub.title = full;
   },
 
   open() {
@@ -11156,7 +11369,7 @@ const Gratitude = {
           const dt = new Date(k + 'T00:00:00');
           const w = ['일', '월', '화', '수', '목', '금', '토'][dt.getDay()];
           return `<div class="gr-daygroup">
-            <div class="gr-daykey">${dt.getMonth() + 1}월 ${dt.getDate()}일 (${w})</div>
+            <div class="gr-daykey">${dt.getFullYear() !== d.getFullYear() ? dt.getFullYear() + '년 ' : ''}${dt.getMonth() + 1}월 ${dt.getDate()}일 (${w})</div>
             ${this.renderList(k, a[k], true)}
           </div>`;
         }).join('') || `<div class="lib-empty" style="padding:16px">지난 감사 기록이 여기에 쌓입니다</div>`}
@@ -11476,6 +11689,11 @@ const Attendance = {
     let n = 0; const d = new Date();
     // 가장 최근 주일부터 거꾸로
     d.setDate(d.getDate() - d.getDay());
+    /* 오늘(주일)은 아직 예배 전일 수 있다 — 오늘 기록이 없으면 지난 주일부터 센다.
+       (주일 아침에 '0주 연속'으로 보여 속상하게 하지 않게) */
+    const keyOf = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    const today = keyOf(new Date());
+    if (keyOf(d) === today && !sunSet.has(today)) d.setDate(d.getDate() - 7);
     while (true) {
       const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       if (sunSet.has(k)) { n++; d.setDate(d.getDate() - 7); }
@@ -12675,6 +12893,20 @@ function wrapYear() {
 
 const WrapUp = {
   YEAR: wrapYear(),
+  /* 그 해가 아직 끝나지 않았는가 — 결산 문구를 때에 맞게 (12/31·1월엔 '한 해') */
+  ongoing() {
+    const now = new Date();
+    if (now.getFullYear() !== this.YEAR) return false;          // 1월 = 지난해 결산
+    return !(now.getMonth() === 11 && now.getDate() === 31);     // 12/31 = 한 해 마무리
+  },
+  /* 등급 설명 — 연중에는 '지금까지'로 */
+  gradeDesc(g) {
+    if (this.ongoing()) {
+      if (g.g === 'S') return '지금까지 말씀으로 가득 채워 오셨어요';
+      if (g.g === 'A') return '꾸준한 걸음이 열매를 맺고 있어요';
+    }
+    return g.d;
+  },
   VERSE: { b: 19, c: 65, v: 11, tag: '한 해의 감사' },
 
   /* ---------- 집계 ---------- */
@@ -12780,9 +13012,9 @@ const WrapUp = {
       <div class="wrap-hero">
         <div class="wrap-year">${this.YEAR}</div>
         <div class="wrap-title">신앙 결산</div>
-        <div class="wrap-sub">논산한빛교회 · 말씀과 함께한 한 해</div>
+        <div class="wrap-sub">논산한빛교회 · ${this.ongoing() ? '말씀과 함께 걷는 한 해' : '말씀과 함께한 한 해'}</div>
         <div class="wrap-grade"><span class="wrap-grade-g">${g.g}</span>
-          <span class="wrap-grade-t"><b>${g.t}</b><i>${g.d}</i></span>
+          <span class="wrap-grade-t"><b>${g.t}</b><i>${this.gradeDesc(g)}</i></span>
         </div>
       </div>
 
@@ -12834,7 +13066,7 @@ const WrapUp = {
       </div>
 
       <div class="wrap-total">
-        <b>${c.totalScore}</b><span>한 해 동안 남긴 신앙의 발자국</span>
+        <b>${c.totalScore}</b><span>${this.ongoing() ? '지금까지 남긴 신앙의 발자국' : '한 해 동안 남긴 신앙의 발자국'}</span>
       </div>
 
       <div style="display:flex;gap:8px;margin-top:14px">
@@ -12842,7 +13074,7 @@ const WrapUp = {
         <button class="btn btn-ghost" id="wrapShare" style="flex:0 0 auto;padding:11px 16px">공유</button>
       </div>
       <div style="margin-top:10px;font-size:11px;color:var(--faint);text-align:center;line-height:1.7">
-        ${this.YEAR}.01.01 ~ ${this.YEAR}.12.31 · 기기 안에 저장된 기록 기준<br>기록은 모두 이 기기에만 있습니다
+        ${this.YEAR}.01.01 ~ ${this.ongoing() ? '오늘' : this.YEAR + '.12.31'} · 기기 안에 저장된 기록 기준<br>기록은 모두 이 기기에만 있습니다
       </div>`;
 
     App.sheet({ title: `${this.YEAR} 신앙 결산`, body, onMount: (bd) => {
@@ -12891,13 +13123,13 @@ const WrapUp = {
     // 연도
     ctx.fillStyle = 'rgba(232,196,122,.85)';
     ctx.font = `800 30px ${SANS}`;
-    ctx.fillText('2 0 2 6', W / 2, 108);
+    ctx.fillText(String(this.YEAR).split('').join(' '), W / 2, 108);
     ctx.fillStyle = '#fff';
     ctx.font = `800 74px ${SERIF}`;
     ctx.fillText('신앙 결산', W / 2, 196);
     ctx.fillStyle = 'rgba(255,255,255,.5)';
     ctx.font = `500 24px ${SANS}`;
-    ctx.fillText('논산한빛교회 · 말씀과 함께한 한 해', W / 2, 240);
+    ctx.fillText(this.ongoing() ? '논산한빛교회 · 말씀과 함께 걷는 한 해' : '논산한빛교회 · 말씀과 함께한 한 해', W / 2, 240);
 
     // 등급 배지
     ctx.save();
@@ -12910,7 +13142,7 @@ const WrapUp = {
     ctx.fillStyle = '#fff'; ctx.font = `700 30px ${SERIF}`;
     ctx.fillText(g.t, W / 2, 466);
     ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.font = `500 20px ${SANS}`;
-    ctx.fillText(g.d, W / 2, 500);
+    ctx.fillText(this.gradeDesc(g), W / 2, 500);
 
     // 통계 카드 4×3
     const tiles = [
@@ -12943,7 +13175,7 @@ const WrapUp = {
     ctx.fillStyle = '#e8c47a'; ctx.font = `800 58px ${SANS}`;
     ctx.fillText(String(c.totalScore), W / 2, ty);
     ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.font = `500 21px ${SANS}`;
-    ctx.fillText('한 해 동안 남긴 신앙의 발자국', W / 2, ty + 34);
+    ctx.fillText(this.ongoing() ? '지금까지 남긴 신앙의 발자국' : '한 해 동안 남긴 신앙의 발자국', W / 2, ty + 34);
 
     // 말씀
     const vText = Bible.verse(this.VERSE.b, this.VERSE.c, this.VERSE.v);
@@ -12992,8 +13224,10 @@ const WrapUp = {
   /* 홈 카드 요약 */
   summary() {
     const c = this.collect();
-    if (!c.totalScore) return '한 해 기록을 모아 보세요';
-    return `${c.totalScore}점 · ${this.grade(c).t}`;
+    const now = new Date();
+    const yearEnd = now.getFullYear() === this.YEAR && now.getMonth() === 11 && now.getDate() === 31;
+    if (!c.totalScore) return yearEnd ? '한 해를 돌아보세요' : '한 해 기록을 모아 보세요';
+    return `${c.totalScore}점 · ${yearEnd ? '한 해 마무리' : this.grade(c).t}`;
   }
 };
 window.WrapUp = WrapUp;
@@ -14117,7 +14351,7 @@ const SettingsUI = {
       churchEvents: [], printOrder: null,
       memory: {}, courseProgress: {}, sermonNotes: {}, courseActive: '', quizBest: 0, quizHistory: [],
       transcripts: [], nbProgress: {}, worshipSet: null, devotionNotes: {}, devotionPlan: null, gratitude: {}, attend: {}, advent: {},
-      talent: {}, sermonTitles: {} };
+      talent: {}, sermonTitles: {}, quickUse: {} };
     Object.keys(defaults).forEach(k => DB.saveNow(k, defaults[k]));
     DB.saveNow('settings', keep);
     Theme.apply(); Home.refresh(); if (window.Library) Library.refreshMy();
