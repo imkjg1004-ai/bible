@@ -33,7 +33,7 @@
 :root{
   --bg:#080d17; --bg2:#0c1322; --surface:#111a2c; --surface2:#17233a;
   --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.12);
-  --text:#eef2f8; --text2:#a9b4c8; --faint:#697791;
+  --text:#eef2f8; --text2:#a9b4c8; --faint:#808ca3;  /* 어두운 화면에서도 4.5:1 */
   --gold:#e8c47a; --gold2:#c9a25c; --gold-soft:rgba(232,196,122,.13); --gold-ink:#20180a;
   --blue:#7daaf8; --blue-soft:rgba(125,170,248,.13);
   --green:#63d2a2; --green-soft:rgba(99,210,162,.13);
@@ -51,17 +51,19 @@
 :root[data-theme="light"]{
   --bg:#f7f4ee; --bg2:#f0ebe0; --surface:#ffffff; --surface2:#faf7f1;
   --line:rgba(24,30,45,.075); --line2:rgba(24,30,45,.13);
-  --text:#1c2331; --text2:#57617a; --faint:#8d95a8;
-  --gold:#a87a2e; --gold2:#8f6621; --gold-soft:rgba(168,122,46,.12); --gold-ink:#fff8ea;
-  --blue:#3f74d8; --blue-soft:rgba(63,116,216,.1);
-  --green:#1f9d6b; --green-soft:rgba(31,157,107,.1);
-  --rose:#d4536e; --rose-soft:rgba(212,83,110,.1);
+  /* 글자 대비를 WCAG AA(4.5:1)에 맞춰 조금 진하게 — 밝은 화면 */
+  --text:#1c2331; --text2:#57617a; --faint:#5e677f;
+  --gold:#876225; --gold2:#71511a; --gold-soft:rgba(135,98,37,.12); --gold-ink:#fff8ea;
+  --blue:#2a64d0; --blue-soft:rgba(42,100,208,.1);
+  --green:#177651; --green-soft:rgba(23,118,81,.1);
+  --rose:#c1314f; --rose-soft:rgba(193,49,79,.1);
   --shadow:0 16px 34px -20px rgba(45,38,20,.35);
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{height:100%; margin:0}
 body{
   font-family:var(--font); background:var(--bg); color:var(--text);
+  word-break:keep-all; overflow-wrap:break-word;  /* 한국어는 낱말 단위로 줄바꿈 */
   overscroll-behavior:none; font-size:15px; line-height:1.55;
   -webkit-font-smoothing:antialiased;
 }
@@ -525,8 +527,8 @@ svg{display:block}
 .mi-badge:empty{display:none}
 .mi-arrow{color:var(--faint)}
 .my-tip{margin-top:26px; padding:16px; border-radius:var(--radius-sm); font-size:12.5px; line-height:1.7;
-  background:var(--gold-soft); border:1px solid rgba(232,196,122,.22); color:var(--text2)}
-.my-tip b{color:var(--gold)}
+  background:var(--gold-soft); border:1px solid rgba(232,196,122,.22); color:var(--text)}
+.my-tip b{color:var(--gold2)}
 
 /* ---------- 교회 ---------- */
 .church-pad{padding:calc(22px + var(--sat)) 18px 20px}
@@ -1653,7 +1655,7 @@ svg{display:block}
 
 .wrap-verse{margin-top:12px; padding:15px 16px; border-radius:16px; background:var(--surface2); border:1px solid var(--line); text-align:center}
 .wrap-verse-ref{font-size:10.5px; color:var(--gold); font-weight:700; margin-bottom:7px}
-.wrap-verse-t{font-family:var(--serif); font-size:14.5px; line-height:1.85; color:var(--text2)}
+.wrap-verse-t{font-family:var(--serif); font-size:14.5px; line-height:1.85; color:var(--text2); word-break:keep-all}
 
 .wrap-total{margin-top:16px; text-align:center; padding:14px 12px; border-radius:16px;
   background:linear-gradient(150deg, rgba(232,196,122,.14), rgba(232,196,122,.04)); border:1px solid rgba(232,196,122,.22)}
@@ -1775,8 +1777,8 @@ svg{display:block}
 
 .ls-chips{display:flex; gap:7px; flex-wrap:wrap}
 .ls-chip{flex:1; min-width:70px; padding:9px 10px; border-radius:11px; background:var(--surface2); border:1px solid var(--line);
-  color:var(--text2); font-size:12px; font-weight:600; cursor:pointer; font-family:var(--sans); white-space:nowrap}
-.ls-chip.on{background:var(--gold-soft); border-color:rgba(232,196,122,.4); color:var(--gold); font-weight:700}
+  color:var(--text); font-size:12px; font-weight:600; cursor:pointer; font-family:var(--sans); white-space:nowrap}
+.ls-chip.on{background:var(--gold-soft); border-color:rgba(232,196,122,.4); color:var(--gold2); font-weight:800}
 .ls-chip:active{transform:scale(.96)}
 /* 작은 폰(320px): 듣기 속도 4칸이 3+1로 어긋나지 않게 2×2로 고르게 */
 @media(max-width:360px){
@@ -1799,7 +1801,7 @@ svg{display:block}
 .votd-new:hover{background:rgba(232,196,122,.16); color:#f0d9a3}
 @media (max-width:360px){
   .votd-tools{gap:5px}
-  .votd-tag{max-width:64px; padding:3px 7px}
+  .votd-tag{max-width:92px; padding:3px 7px}
   .votd-label{letter-spacing:.02em}
 }
 .votd-new:active{transform:rotate(180deg)}
@@ -2048,6 +2050,321 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible, summary:focus-v
   .fc-grid{gap:2px}
   .fc-cell{min-height:44px; aspect-ratio:auto}
 }
+
+/* ── 작은 폰(≤360px)에서 홈 카드 안내 문구가 잘리지 않게 — 두 줄 허용 ── */
+.qt-card-txt span{white-space:normal; overflow:visible; text-overflow:clip; line-height:1.32}
+
+/* ── 찬양 콘티: 곡 이름이 잘리지 않게 — 순서 이름·✕ / 곡 선택 두 줄 ── */
+.ws-row{flex-wrap:wrap}
+.ws-part{flex:1 1 auto; width:auto; min-width:0}
+.ws-del{order:2}
+.ws-song{flex:1 1 100%; order:3; margin-top:2px; padding-right:30px}
+
+/* ── 주보 인쇄: 글자를 읽기 좋게 키우고, 꼬리말을 종이 맨 아래로 ── */
+@media print{
+  body.printing .cp-paper{min-height:calc(297mm - 29mm); display:flex; flex-direction:column}
+  body.printing .cp-cols{gap:16mm}
+  body.printing .cp-c-head{font-size:9.5pt; padding-bottom:5px; margin-bottom:8px}
+  body.printing .cp-list{font-size:11pt; padding-left:2.3em}
+  body.printing .cp-notice{padding-left:1.3em}
+  body.printing .cp-list li{line-height:1.8; margin-bottom:6px}
+  body.printing .cp-list li i{font-size:9.5pt; margin-left:6px}
+  body.printing .cp-notice{font-size:10pt}
+  body.printing .cp-notice li{line-height:1.75}
+  body.printing .cp-s-pastor{font-size:10pt}
+  body.printing .cp-verse p{font-size:10.5pt; line-height:1.8}
+  body.printing .cp-foot{margin-top:auto; padding-top:6mm; font-size:8.5pt}
+}
+@media print{
+  /* 찬양 콘티 인쇄 — 팀원이 멀리서도 읽게 조금 크게 */
+  body.printing .ws-print{font-size:11.5pt}
+  body.printing .ws-print td{padding:10px 5px}
+  body.printing .cp-title{font-size:19pt}
+}
+
+/* ── 성경 지도: 지도 고르는 칩이 화면 밖으로 숨지 않게 두 줄로 ── */
+.map-tabs{flex-wrap:wrap; overflow-x:visible}
+
+/* ── 성경 연대기 카드: 이름이 같은 달란트 카드 스타일에 덮이지 않게 ── */
+.tl-era .tl-card{display:block; gap:0; align-items:stretch; padding:12px 14px 13px; border-radius:var(--radius-sm);
+  background:var(--surface); border:1px solid var(--line); margin-bottom:10px}
+.tl-era .tl-card.open{border-color:rgba(232,196,122,.35)}
+
+/* ── 빈 화면 통일 ──
+   기록이 없을 때의 안내가 화면마다 다른 모양(아이콘 있는 카드 / 작은 회색 글씨)이던 것을
+   한 가지 모양으로 맞춘다 — 아이콘 · 가운데 정렬 · 같은 글자 크기 */
+.lib-empty{display:block; text-align:center; padding:24px 16px 26px; font-size:12.5px;
+  line-height:1.75; color:var(--faint)}
+.lib-empty::before, .gr-empty::before{content:''; display:block; width:38px; height:38px; margin:0 auto 10px;
+  background:no-repeat center/contain url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b09464' \
+stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z'/>\
+<path d='M8 7.5h7M8 11h5'/></svg>"); opacity:.75}
+.gr-empty{padding:18px 12px 20px; font-size:12px; line-height:1.7; color:var(--faint); text-align:center}
+.pl-empty{padding:12px 4px 14px; font-size:12px; line-height:1.7; color:var(--faint); text-align:center}
+
+/* ── 알림 속 「되돌리기」 단추 ── */
+.toast.has-undo{pointer-events:auto; display:flex; align-items:center; gap:10px; padding-right:8px}
+.toast-undo{pointer-events:auto; flex:none; font:inherit; font-size:12.5px; font-weight:800; color:#0e1626;
+  background:var(--gold); border:0; border-radius:99px; padding:6px 12px; min-height:32px; letter-spacing:-.01em}
+.toast-undo:active{transform:scale(.96)}
+
+/* ── 기도노트: 기도 중 / 응답됨 나눠 보기 ── */
+.prayer-tabs{display:flex; gap:7px; margin:0 0 12px}
+.prayer-tab{flex:1 1 0; min-width:0; height:40px; border-radius:var(--radius-sm); border:1px solid var(--line);
+  background:var(--surface); color:var(--text2); font-size:12.5px; font-weight:750; letter-spacing:-.01em;
+  display:flex; align-items:center; justify-content:center; gap:5px}
+.prayer-tab b{font-size:11.5px; font-weight:800; color:var(--faint); background:var(--bg2);
+  border-radius:99px; padding:1px 7px; min-width:20px; text-align:center}
+.prayer-tab.on{color:var(--gold); border-color:rgba(232,196,122,.45); background:var(--gold-soft)}
+.prayer-tab.on b{color:#0e1626; background:var(--gold)}
+
+/* ── 성도 관리 (생일) ── */
+.mem-add{display:flex; flex-direction:column; gap:8px; margin-bottom:14px}
+.mem-daterow{display:flex; gap:7px}
+.mem-sel{flex:1 1 0; min-width:0; height:44px; padding:0 8px; border-radius:var(--radius-sm);
+  border:1px solid var(--line2); background:var(--surface); color:var(--text);
+  font-size:14px; font-weight:700; -webkit-appearance:none; appearance:none; text-align:center}
+.mem-note{flex:1.3 1 0; min-width:0; font-size:13px}
+.mem-item{display:flex; align-items:center; gap:11px; padding:13px; border-radius:var(--radius-sm);
+  background:var(--surface); border:1px solid var(--line); margin-bottom:8px}
+.mem-ic{width:34px; height:34px; flex:none; border-radius:11px; display:grid; place-items:center;
+  background:var(--rose-soft, #fdeef1); color:var(--rose, #f08a9b)}
+.mem-body{flex:1 1 auto; min-width:0}
+.mem-body b{display:block; font-size:14px; font-weight:800; letter-spacing:-.01em}
+.mem-body span{display:block; font-size:11.5px; color:var(--faint); margin-top:2px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.mem-dday{flex:none; font-size:11.5px; font-weight:800; color:var(--faint); background:var(--bg2);
+  border-radius:99px; padding:3px 9px}
+.mem-dday.soon{color:var(--gold); background:var(--gold-soft)}
+.mem-dday.today{color:#0e1626; background:var(--gold)}
+.dday.birth{border-color:rgba(240,138,155,.34); background:linear-gradient(90deg,rgba(240,138,155,.13),transparent 65%)}
+.dday.birth .dd-chip{color:#f08a9b}
+
+/* ── 성도 관리: 도구 막대 · 두 줄 카드 · 생일 문자 · 명단 인쇄 ── */
+.mem-bar{display:flex; gap:7px; margin:0 0 12px}
+.mem-bar-btn{flex:1 1 0; min-width:0; height:40px; font-size:12.5px; font-weight:700; border-radius:var(--radius-sm)}
+.mem-item{flex-direction:column; align-items:stretch; gap:9px}
+.mem-top{display:flex; align-items:center; gap:11px}
+.mem-acts{display:flex; gap:7px}
+.mem-act,.mem-del{height:34px; padding:0 11px; border-radius:9px; border:1px solid var(--line2);
+  background:var(--bg2); color:var(--text2); font-size:11.5px; font-weight:750;
+  display:inline-flex; align-items:center; gap:5px}
+.mem-act{flex:1 1 auto; justify-content:center; border-color:rgba(232,196,122,.42); color:var(--gold); background:var(--gold-soft)}
+.mem-del{flex:none; color:var(--faint)}
+.mem-print{width:100%; border-collapse:collapse; font-size:10.5pt; margin-top:6px}
+.mem-print th{font-size:9pt; font-weight:900; letter-spacing:.1em; color:#a5874a; text-align:left;
+  border-bottom:1px solid #ecdfc4; padding:0 6px 6px}
+.mem-print td{padding:8px 6px; border-bottom:1px solid #eee3cf; vertical-align:middle; color:#2a3040}
+.mem-print .mp-n{width:34px; color:#a5874a; font-weight:800}
+.mem-print .mp-name{font-weight:800; white-space:nowrap}
+.mem-print .mp-bd{width:88px; white-space:nowrap}
+.mem-print .mp-note{color:#6b6a66; font-size:9.5pt}
+.mem-print-foot{margin-top:14px; padding-top:8px; border-top:1px solid #ecdfc4; font-size:8.5pt; color:#8a7f6b}
+.mem-paper .cp-head{align-items:flex-start; justify-content:space-between}
+.mem-paper .cp-when{font-size:9pt; color:#8a7f6b; font-weight:700}
+.mem-paper .cp-church{flex:0 0 auto}
+.mem-paper .cp-church b{font-size:16px; color:#1d2230}
+.mem-paper .cp-ttl{font-size:11pt; font-weight:900; color:#a5874a; letter-spacing:.06em; margin-top:3px}
+.mem-paper .cp-head{padding-bottom:10px; border-bottom:2px solid #e8c47a; margin-bottom:12px}
+.mem-paper .cp-c-head{font-size:9pt; letter-spacing:.12em; margin-bottom:4px}
+
+/* ── 성도 관리: 직분·구역 태그 ── */
+.mem-tag{display:inline-block; margin-left:6px; font-size:10.5px; font-weight:800; color:var(--gold);
+  background:var(--gold-soft); border-radius:6px; padding:1px 6px; vertical-align:1px; letter-spacing:0;
+  white-space:nowrap}
+.mem-daterow .mem-tagin{flex:1.35 1 0; min-width:0; font-size:12.5px}
+.mem-print .mp-tag{width:96px; color:#6b5a35; font-weight:700; font-size:9.5pt}
+/* 목록의 「줄 설명」 규칙(.mem-body span)보다 세게 — 이름 옆 작은 칩으로 */
+.mem-body b .mem-tag{display:inline-block; width:auto; margin:0 0 0 6px; padding:1px 6px;
+  font-size:10.5px; font-weight:800; color:var(--gold); background:var(--gold-soft);
+  border-radius:6px; vertical-align:1px; white-space:nowrap; overflow:visible; text-overflow:clip}
+
+/* ── 성도 관리: 직분·구역으로 걸러 보기 ── */
+.mem-filters{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 11px}
+.mem-chip{flex:none; height:34px; padding:0 12px; border-radius:99px; border:1px solid var(--line);
+  background:var(--surface); color:var(--text2); font-size:12px; font-weight:750; white-space:nowrap;
+  display:inline-flex; align-items:center; gap:5px}
+.mem-chip b{font-size:11px; font-weight:800; color:var(--faint)}
+.mem-chip.on{color:var(--gold); border-color:rgba(232,196,122,.45); background:var(--gold-soft)}
+.mem-chip.on b{color:var(--gold)}
+
+/* ── 성도 관리: 이름으로 찾기 ── */
+.mem-find{display:flex; align-items:center; gap:8px; height:44px; padding:0 12px; margin:0 0 9px;
+  border-radius:var(--radius-sm); border:1px solid var(--line2); background:var(--surface)}
+.mem-find-ic{flex:none; color:var(--faint)}
+.mem-find-input{flex:1 1 auto; min-width:0; border:0; background:transparent; color:var(--text);
+  font-size:13.5px; font-weight:650; outline:none; font-family:inherit}
+.mem-find-input::placeholder{color:var(--faint); font-weight:600}
+.mem-find-clear{flex:none; width:26px; height:26px; border-radius:50%; border:0; background:var(--bg2);
+  color:var(--faint); font-size:12px; font-weight:800; line-height:1}
+
+/* ══════════════════════════════════════════════════════
+   작은 글씨 하한선 — 11px 아래로는 내려가지 않게
+   (어르신도 읽을 수 있게. 표식·꼬리표도 11px 이상)
+   ══════════════════════════════════════════════════════ */
+.dv-d{font-size:11px}
+.dv-tag{font-size:11px}
+.dv-h-label{font-size:11px; letter-spacing:.12em}
+.dv-h-info{font-size:11px}
+.dv-ring span{font-size:11px}
+.dv-ring span i{font-size:11px}
+.mem-lv{font-size:11px; letter-spacing:1.5px}
+.mem-ref{font-size:12px}
+.mem-summary > div span{font-size:11px}
+.stat-tile > span{font-size:11px}
+.heat-legend span{font-size:11px}
+.sh-ring-in > span{font-size:11px}
+.sh-ring-in b i{font-size:11px}
+.wc-txt span{font-size:11px}
+.quick .q-s,.q-s{font-size:11px}
+.mstat span{font-size:11px}
+.sc-label{font-size:11px}
+.dd-body span{font-size:11px}
+.nm-badge,.news-item .nm-badge{font-size:11px}
+.votd-tag{font-size:11px}
+.qt-card-badge{font-size:11px}
+.qt-tag{font-size:11px}
+.feed-progress span{font-size:11px}
+.mi-badge{font-size:11px}
+.gather-soon{font-size:11px}
+.wrap-grade-t i{font-size:11px}
+.wrap-verse-ref{font-size:11px}
+.si-s{font-size:12px}
+.set-title{font-size:12px}
+.q-s{line-height:1.5}
+.nm-badge{padding:2px 7px}
+#feedCounter{font-size:11px}
+.home-cards .wc-txt span{font-size:11px}
+.wc-txt span{font-size:11px}
+.tab{font-size:11px}
+.gr-h-label{font-size:11px; letter-spacing:.12em}
+.gr-ring span{font-size:11px}
+.gr-ring span i{font-size:11px}
+.gr-h-info{font-size:11px}
+.nb-h-label{font-size:11px; letter-spacing:.12em}
+.nb-ring span{font-size:11px}
+.nb-ring span i{font-size:11px}
+.p-meta{font-size:11px}
+.lib-date{font-size:11px}
+.mem-body b .mem-tag{font-size:11px}
+.mem-tag{font-size:11px}
+.gr-stats span{font-size:11px}
+.nb-hero-info{font-size:11px}
+.nb-hero-info span{font-size:11px}
+.nb-week{font-size:11px; letter-spacing:.03em}
+.gr-n{font-size:11px}
+.gr-del{font-size:11px}
+.gr-n{width:22px; height:22px}
+.gr-del{padding:4px 6px}
+.nb-list i{font-size:11.5px}
+
+/* ══════════════════════════════════════════════════════
+   누르는 영역 하한선 — 36×36px 이상
+   (작은 ✕·체크 표시는 보이는 모양은 그대로 두고
+    손가락이 닿는 넓이를 넓힌다)
+   ══════════════════════════════════════════════════════ */
+.icon-btn.sm{width:36px; height:36px; min-width:36px; min-height:36px}
+.sheet-head .icon-btn.sm{width:40px; height:40px}
+.ws-del{width:36px; height:36px; min-width:36px; min-height:36px}
+
+/* 목록 안 ✕·체크 — 넓이만 넓히고 모양은 유지 */
+.lib-ref .lib-del,.p-del,.lib-del{min-width:36px; min-height:36px; display:grid; place-items:center;
+  margin:-9px -8px -9px 0; padding:0}
+.gr-del{min-width:36px; min-height:36px; display:grid; place-items:center; margin:-8px -6px -8px 0; padding:0}
+.p-check{width:26px; height:26px; min-width:36px; min-height:36px; border-radius:11px; margin-top:-6px}
+
+/* 머리말 작은 칩 */
+.sec-head .link.edit-pill{min-height:36px; padding:0 12px; margin:-6px 0}
+
+/* 글씨 크기 고르기 */
+[data-fs]{min-width:36px; min-height:36px}
+
+/* 성도 관리 */
+.mem-chip{height:36px; min-height:36px}
+.mem-act,.mem-del{height:36px; min-height:36px}
+.mem-find-input{align-self:stretch; height:auto; min-height:22px}
+.mem-find-clear{width:36px; height:36px; min-width:36px; min-height:36px; margin-right:-6px}
+
+/* ══════════════════════════════════════════════════════
+   색 대비 (WCAG AA 4.5:1 · 큰 글씨 3:1)
+   어두운 화면의 흐린 회색을 밝히고, 밝은 화면에서
+   노랑·분홍·하늘 글씨를 배경 위에 얹어 읽히게 한다
+   ══════════════════════════════════════════════════════ */
+
+/* ① 어두운 화면 — 흐린 회색을 한 단계 밝게 */
+:root[data-theme="dark"]{--faint:#98a4bb}
+:root[data-theme="dark"] .brand-sub,
+:root[data-theme="dark"] .wrap-sub,
+:root[data-theme="dark"] .mi-t i,
+:root[data-theme="dark"] .si-s{color:#b9c3d6}
+:root[data-theme="dark"] .tabbar{background:rgba(5,8,15,.94)}
+:root[data-theme="dark"] .brand-sub{color:#c3ccdb}
+:root[data-theme="dark"] .feed-open .tab{color:rgba(214,222,238,.95)}
+
+/* ② 몰입 읽기 중 아래 탭 이름 */
+.feed-open .tab{color:rgba(203,211,228,.9)}
+
+/* ③ D-day 표 — 색을 채워 넣고 글씨는 어둡게 (색 구분은 그대로) */
+.dday .dd-chip{background:var(--c); color:#151a26; font-weight:900; border:0}
+
+/* ④ 밝은 화면 — 노랑·주황·빨강 글씨를 진하게 */
+:root[data-theme="light"] .streak-card.fire .sc-num{color:#b0510c}
+:root[data-theme="light"] .danger-btn{color:#bd3327}
+.btn-red{background:linear-gradient(135deg,#e5483f,#c1281d)}
+:root[data-theme="light"] .dd-body span,
+:root[data-theme="light"] .votd-tag{color:#4d566b}
+
+/* ⑤ 골드 글씨를 골드 위에 얹던 곳 — 글씨를 진하게, 표식 바탕은 밝게 */
+:root[data-theme="light"] .prayer-tab.on,
+:root[data-theme="light"] .mem-chip.on,
+:root[data-theme="light"] .ws-tab.on{color:#6a4c15}
+:root[data-theme="light"] .prayer-tab.on b,
+:root[data-theme="light"] .mem-chip.on b{background:var(--gold2); color:#20180a}
+:root[data-theme="light"] .qt-num{color:#20180a; background:linear-gradient(140deg,#f7e3b6,#e8c47a)}
+:root[data-theme="light"] .mem-item .mem-dday.today{background:var(--gold2); color:#20180a}
+:root[data-theme="dark"] .mem-item .mem-dday.today{background:var(--gold); color:#20180a}
+
+/* ⑥ 교회 화면 「실시간 예배」 — 진한 빨강 위 흰 글씨 */
+.btn-red{color:#fff}
+
+/* ⑦ 워터마크는 흐릿하되 보이게 */
+.vision-badge{color:rgba(232,196,122,.34)}
+:root[data-theme="light"] .vision-badge{color:rgba(135,98,37,.22)}
+
+/* ⑧ 몰입 읽기 중 아래 탭 이름 — 배경을 더 불투명하게, 이름은 또렷하게 */
+:root[data-theme="light"] .feed-open .tabbar{background:rgba(243,239,230,.94)}
+:root[data-theme="dark"] .feed-open .tabbar{background:rgba(5,8,15,.94)}
+:root[data-theme="light"] .feed-open .tabbar .tab:not(.active){color:#3d465a}
+:root[data-theme="dark"] .feed-open .tabbar .tab:not(.active){color:rgba(214,222,238,.95)}
+
+/* ⑨ 생일 표 — 분홍 칩도 채워서 */
+.dday.birth .dd-chip{background:var(--c); color:#151a26}
+
+/* ⑩ 밝은 화면 — 표식 바탕을 밝게 (글씨는 어둡게) */
+:root[data-theme="light"] .prayer-tab.on b,
+:root[data-theme="light"] .mem-chip.on b{background:#e8c47a; color:#20180a}
+:root[data-theme="light"] .mem-item .mem-dday.today{background:#e8c47a; color:#20180a}
+:root[data-theme="light"] .qt-card-badge{color:#1f4fa8}
+:root[data-theme="light"] .gr-h-label{color:#a81f47}
+:root[data-theme="light"] .dv-h-label,
+:root[data-theme="light"] .nb-h-label{color:#7a5619}
+
+/* ⑪ 어두운 화면 — 그라디언트 위 흐린 글씨 */
+:root[data-theme="dark"] .page-head p,
+:root[data-theme="dark"] .church-title p{color:#d5dcea}
+:root[data-theme="dark"] .sb-txt span{color:#ded8cb}
+
+/* ⑫ 절기 달력 — 시기별 색을 글씨에 맞게 */
+.cc-today{color:var(--gold)}
+:root[data-theme="light"] .cc-today{color:#6a4c15}
+.cc-season{color:var(--c)}
+:root[data-theme="light"] .cc-season{color:#3f4fc4}
+:root[data-theme="light"] .cc-season{color:color-mix(in srgb, var(--c) 62%, #101828)}
+:root[data-theme="dark"] .qt-card-txt span{color:#b6c0d2}
+/* 워터마크도 큰 글씨 기준(3:1)은 넘도록 */
+:root[data-theme="dark"] .vision-badge{color:rgba(232,196,122,.46)}
+:root[data-theme="light"] .vision-badge{color:rgba(135,98,37,.42)}
 
 </style>
 </head>
@@ -2498,6 +2815,14 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible, summary:focus-v
             <span class="mi-t"><b>예배 출석부</b><i>이번 달 <em id="myAttCount">0</em>회 · <em id="myAttStreak">0</em>주 연속</i></span>
             <svg class="mi-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
           </button>
+          <button class="menu-item" data-myview="members">
+            <span class="mi-ic rose">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M5 20v-8h14v8M5 12h14M12 12V7M12 7c-1.6 0-2.6-1-2.6-2.2C9.4 3.9 10.3 3 11.2 3c.9 0 1.6.7 1.8 1.5"/></svg>
+            </span>
+            <span class="mi-t"><b>성도 관리</b><i>이번 달 생일 <em id="myMemberCount">0</em>명 · 홈에 미리 알림</i></span>
+            <span class="mi-badge">신규</span>
+            <svg class="mi-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
           <button class="menu-item" data-myview="advent">
             <span class="mi-ic blue">
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
@@ -2682,7 +3007,7 @@ button:focus-visible, a:focus-visible, [tabindex]:focus-visible, summary:focus-v
 
         <div class="sec-head"><h2>교회 비전</h2></div>
         <div class="card vision-card">
-          <div class="vision-badge">VISION</div>
+          <div class="vision-badge" aria-hidden="true">VISION</div>
           <h3>기도로 세우는 교회, 아프리카 3,000교회를 세우는 교회</h3>
           <p>하나님 말씀과 기도 중심의 교회로, 말씀 강해와 통독 훈련을 이어가며 아프리카 3,000교회 세우기 비전을 향해 나아갑니다.</p>
           <div class="vision-tags"><span>말씀</span><span>기도</span><span>다음세대</span><span>아프리카 선교</span></div>
@@ -3197,7 +3522,9 @@ const App = {
     }
     this._closing = true;
     el.classList.add('closing');
+    /* 닫힘 콜백은 창 내용이 지워지기 "전에" 부른다 — 적던 글을 여기서 저장하기 때문 */
     const cb = this._sheetOnClose; this._sheetOnClose = null;
+    if (typeof cb === 'function') { try { cb(); } catch (e) { } }
     setTimeout(() => {
       el.hidden = true; bd.hidden = true; el.classList.remove('closing');
       document.getElementById('sheetBody').innerHTML = '';
@@ -3206,18 +3533,37 @@ const App = {
       this._closing = false;
       const pf = this._prevFocus; this._prevFocus = null;
       if (pf && pf.focus && document.contains(pf)) { try { pf.focus({ preventScroll: true }); } catch (e) { } }
-      if (typeof cb === 'function') { try { cb(); } catch (e) {} }
     }, 180);
     document.removeEventListener('keydown', this._sheetEsc);
   },
   _toastT: null,
-  toast(msg, ms) {
+  /* 알림 — 세 번째 인자에 { label, onUndo } 를 주면 「되돌리기」 단추가 함께 뜬다.
+     (지운 기록을 실수로 잃지 않게 — 화면마다 삭제 방식이 달랐던 것도 함께 맞춘다) */
+  toast(msg, ms, undo) {
     const t = document.getElementById('toast');
-    t.textContent = msg; t.hidden = false;
+    t.textContent = msg;
+    const hasUndo = !!(undo && typeof undo.onUndo === 'function');
+    if (hasUndo) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-undo';
+      btn.textContent = undo.label || '되돌리기';
+      btn.onclick = () => {
+        clearTimeout(this._toastT);
+        t.hidden = true;
+        try { undo.onUndo(); } catch (e) { }
+      };
+      t.appendChild(btn);
+    }
+    t.classList.toggle('has-undo', hasUndo);
+    t.hidden = false;
     t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
     clearTimeout(this._toastT);
-    this._toastT = setTimeout(() => t.hidden = true, (typeof ms === 'number' && ms > 0) ? ms : 1900);
-  }
+    const dur = (typeof ms === 'number' && ms > 0) ? ms : (hasUndo ? 5200 : 1900);
+    this._toastT = setTimeout(() => { t.hidden = true; }, dur);
+  },
+  /* 지운 기록을 되살릴 수 있는 알림 */
+  undoToast(msg, fn) { this.toast(msg, 5200, { label: '되돌리기', onUndo: fn }); }
 };
 
 /* ---------------- 유틸 ---------------- */
@@ -3973,7 +4319,7 @@ const Home = {
       '새벽 첫 마음,<br>{who}의 것을 주님께',
       '아직 어두운 이 시간,<br>{who}, 말씀 한 절 어때요',
       '이 새벽이 지나기 전에,<br>{who}, 주님의 음성을 들어요',
-      '아무도 모르는 이 시간,<br>{who}를 아시는 주님이 계세요',
+      '아무도 모르는 이 시간,<br>{who}의 마음을 아시는 주님이 계세요',
       '새벽은 주님의 것입니다.<br>{who}, 그 시간을 드려요',
       '잠 못 드는 밤이 있다면,<br>{who}, 시편의 말씀을 펴 보세요',
       '가장 조용할 때<br>가장 크게 들리는 말씀, {who}',
@@ -4072,14 +4418,18 @@ const Home = {
 
   /* 이번 실행에서 뽑힌 인사말 (앱을 다시 열면 새로 뽑힌다) */
   _greet: null,
+  /* 어떤 시간대·날짜에 뽑은 인사말인지 — 아침에 열어 둔 앱을 밤에 다시 보면
+     「좋은 아침이에요」가 그대로 남지 않도록 이 값이 달라지면 새로 뽑는다 */
+  _greetKey: '',
 
   greetText() {
     const st = Settings.all;
     const who = esc(personOf(st.name, st.title));
-    if (!this._greet) {
-      const h = new Date().getHours();
-      const slot = h < 5 ? 'dawn' : h < 9 ? 'morning' : h < 12 ? 'forenoon'
-        : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night';
+    const h = new Date().getHours();
+    const slot = h < 5 ? 'dawn' : h < 9 ? 'morning' : h < 12 ? 'forenoon'
+      : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night';
+    const key = slot + '|' + todayKey();
+    if (!this._greet || this._greetKey !== key) {
       const pool = this.specialPool() || this.GREETINGS[slot] || this.GREETINGS.afternoon;
       const last = sessionStorage.getItem('hb_lastGreet');
       let pick = 0;
@@ -4089,13 +4439,14 @@ const Home = {
       }
       try { sessionStorage.setItem('hb_lastGreet', String(pick)); } catch (e) {}
       this._greet = pool[pick];
+      this._greetKey = key;
     }
     return this._greet.replace('{who}', who);
   },
 
   /* 새 인사말로 바꾸기 (인사말을 눌렀을 때) */
   anotherGreeting() {
-    this._greet = null;
+    this._greet = null; this._greetKey = '';
     const el = document.getElementById('homeGreet');
     if (el) el.innerHTML = this.greetText();
   },
@@ -4116,6 +4467,14 @@ const Home = {
         if (d <= 45) items.push({ type: 'soon', name: s.name, color: s.color, dday: 'D-' + d, sub: (st.getMonth() + 1) + '월 ' + st.getDate() + '일 시작' });
       }
     });
+    // 다가오는 생일 — 성도 관리에 넣어 둔 생일 (일주일 안쪽만)
+    if (window.Members) {
+      Members.upcoming(7).forEach(m => {
+        items.push({ type: 'birth', name: m.name + ' 생일', color: '#f08a9b',
+          dday: m.days === 0 ? '오늘' : 'D-' + m.days,
+          sub: (parseInt(m.md.slice(0, 2), 10)) + '월 ' + parseInt(m.md.slice(3), 10) + '일' + (m.note ? ' · ' + m.note : '') });
+      });
+    }
     // 다가오는 일정 — 직접 추가한 일정까지 합쳐 날짜순, 지난 일정은 자동 제외
     (ChurchCal.upcoming ? ChurchCal.upcoming(0) : (ChurchCal.events || [])).forEach(e => {
       const dt = parse(e.date);
@@ -4125,14 +4484,14 @@ const Home = {
     /* 순서 — 진행중인 절기 → 가까운 일정 → 다가오는 절기.
        일정을 최소 두 칸 확보해서, 새 일정을 넣으면 홈에서 바로 보이게 한다 */
     items.sort((a, b) => {
-      const order = { now: 0, event: 1, soon: 2 };
+      const order = { now: 0, birth: 1, event: 2, soon: 3 };
       if (a.type !== b.type) return order[a.type] - order[b.type];
       return parseInt(a.dday.replace(/[^0-9]/g, '') || 0) - parseInt(b.dday.replace(/[^0-9]/g, '') || 0);
     });
     // 홈은 세 칸뿐이라, 일정이 밀리지 않게 최소 두 칸을 일정에 내준다.
     // (다가오는 절기는 그다음, 진행 중인 절기는 늘 맨 앞에 남긴다)
     const nowItem = items.find(i => i.type === 'now');
-    const evs = items.filter(i => i.type === 'event');
+    const evs = items.filter(i => i.type === 'event' || i.type === 'birth');
     const soons = items.filter(i => i.type === 'soon');
     let top;
     if (evs.length >= 2) top = (nowItem ? [nowItem] : []).concat(evs.slice(0, nowItem ? 2 : 3));
@@ -4144,7 +4503,8 @@ const Home = {
       <span class="dd-chip" style="--c:${i.color}">${esc(i.dday)}</span>
       <span class="dd-body"><b>${esc(i.name)}</b><span>${esc(i.sub)}</span></span>
     </button>`).join('');
-    host.querySelectorAll('[data-dday]').forEach(b => b.onclick = () => {
+    host.querySelectorAll('.dday.birth').forEach(b => b.onclick = () => { if (window.Members) Members.open(); });
+    host.querySelectorAll('[data-dday]:not(.birth)').forEach(b => b.onclick = () => {
       App.go('church');
       setTimeout(() => { const btn = document.getElementById('btnChurchCal'); if (btn) btn.click(); }, 320);
     });
@@ -5029,11 +5389,34 @@ const Feed = {
         <button class="btn btn-ghost wide" id="noteCancel">취소</button>
         <button class="btn btn-gold wide" id="noteSave">노트 저장</button>
       </div>`;
-    App.sheet({ title: '노트 쓰기', body: wrap, onMount: (body) => {
+    const draftKey = 'noteDraft_' + id;
+    App.sheet({ title: '노트 쓰기', body: wrap,
+      onClose: () => { if (this._noteFlush) { try { this._noteFlush(); } catch (e) {} this._noteFlush = null; } },
+      onMount: (body) => {
       const ta = body.querySelector('#noteTa');
+      const saveDraft = () => {
+        const v = ta.value;
+        if (!v.trim() || v === (Marks.note(id) || '')) { DB.saveNow(draftKey, null); return; }
+        DB.saveNow(draftKey, v);
+      };
+      this._noteFlush = saveDraft;
+      /* 지난번에 적다 만 글이 있으면 이어서 */
+      const dr = DB.read(draftKey, null);
+      if (typeof dr === 'string' && dr && dr !== (Marks.note(id) || '')) {
+        ta.value = dr;
+        App.toast('적던 노트를 불러왔어요');
+      }
+      let dTimer = null;
+      ta.addEventListener('input', () => { clearTimeout(dTimer); dTimer = setTimeout(saveDraft, 600); });
       ta.focus();
-      body.querySelector('#noteCancel').onclick = () => App.closeSheet();
+      body.querySelector('#noteCancel').onclick = () => {
+        DB.saveNow(draftKey, null);      // 취소는 버리는 뜻이니 임시 저장도 지운다
+        this._noteFlush = null;
+        App.closeSheet();
+      };
       body.querySelector('#noteSave').onclick = () => {
+        DB.saveNow(draftKey, null);
+        this._noteFlush = null;
         Marks.setNote(id, ta.value);
         App.closeSheet();
         App.toast(ta.value.trim() ? '노트를 저장했어요' : '노트를 비웠어요');
@@ -5804,6 +6187,7 @@ const Library = {
       else if (v === 'devotional') Devotional.open();
       else if (v === 'gratitude') Gratitude.open();
       else if (v === 'attendance') Attendance.open();
+      else if (v === 'members') { if (window.Members) Members.open(); }
       else if (v === 'advent') Advent.open();
       else if (v === 'wrapup') WrapUp.open();
       else if (v === 'bookinfo') BookInfo.openList();
@@ -5838,6 +6222,7 @@ const Library = {
     const dvp = $('myDvPct'); if (dvp) dvp.textContent = Devotional.pct();
     const dvd = $('myDvDay'); if (dvd) dvd.textContent = Devotional.summary().day;
     const grc = $('myGrCount'); if (grc) grc.textContent = Gratitude.count();
+    const mmc = $('myMemberCount'); if (mmc && window.Members) mmc.textContent = Members.monthCount();
     const grs = $('myGrStreak'); if (grs) grs.textContent = Gratitude.streak();
     const trc = $('myTrCount');
     if (trc) trc.textContent = (DB.read('transcripts', []) || []).length;
@@ -6008,7 +6393,10 @@ const Library = {
       el.querySelectorAll('[data-del]').forEach(x => x.onclick = () => {
         Marks.toggleBookmark(x.dataset.del);
         this.refreshMy(); this.openBookmarks(); Home.refresh();
-        App.toast('삭제했어요');
+        App.undoToast('저장한 말씀에서 뺐어요', () => {
+          if (!Marks.isBookmarked(x.dataset.del)) Marks.toggleBookmark(x.dataset.del);
+          Library.refreshMy(); Home.refresh(); Library.openBookmarks();
+        });
       });
       el.querySelectorAll('[data-id]').forEach(x => x.onclick = () => { App.closeSheet(); setTimeout(() => Feed.openDetail(x.dataset.id), 220); });
       el.querySelectorAll('[data-open]').forEach(x => x.onclick = () => { App.closeSheet(); setTimeout(() => Deep.openVerse(x.dataset.open), 220); });
@@ -6035,7 +6423,11 @@ const Library = {
     App.sheet({ title: `형광펜 말씀 · ${ids.length}`, body, onMount: (el) => {
       this._bindEmpty(el);
       el.querySelectorAll('[data-del]').forEach(x => x.onclick = () => {
-        Marks.setHL(x.dataset.del, null); this.refreshMy(); this.openHighlights(); App.toast('지웠어요');
+        const keepColor = Marks.hlColor(x.dataset.del);
+        Marks.setHL(x.dataset.del, null); this.refreshMy(); this.openHighlights();
+        App.undoToast('형광펜을 지웠어요', () => {
+          Marks.setHL(x.dataset.del, keepColor || 'gold'); Library.refreshMy(); Library.openHighlights();
+        });
       });
       el.querySelectorAll('[data-id]').forEach(x => x.onclick = () => { App.closeSheet(); setTimeout(() => Feed.openDetail(x.dataset.id), 220); });
     }});
@@ -6062,7 +6454,11 @@ const Library = {
     App.sheet({ title: `나의 노트 · ${ids.length}`, body, onMount: (el) => {
       this._bindEmpty(el);
       el.querySelectorAll('[data-del]').forEach(x => x.onclick = () => {
-        Marks.setNote(x.dataset.del, ''); this.refreshMy(); this.openNotes(); App.toast('노트를 삭제했어요');
+        const keep = Marks.note(x.dataset.del);
+        Marks.setNote(x.dataset.del, ''); this.refreshMy(); this.openNotes();
+        App.undoToast('노트를 지웠어요', () => {
+          Marks.setNote(x.dataset.del, keep); Library.refreshMy(); Library.openNotes();
+        });
       });
       el.querySelectorAll('[data-id]').forEach(x => x.onclick = () => { App.closeSheet(); setTimeout(() => Deep.openVerse(x.dataset.id), 220); });
       el.querySelectorAll('[data-edit]').forEach(x => x.onclick = () => { App.closeSheet(); setTimeout(() => Feed.openNote(x.dataset.edit), 220); });
@@ -6077,15 +6473,49 @@ const Library = {
         <input class="prayer-input" id="prayerNew" placeholder="기도제목을 적어주세요" maxlength="120" enterkeyhint="done">
         <button class="btn btn-gold" id="prayerAdd">추가</button>
       </div>
+      <div class="prayer-tabs" id="prayerTabs">
+        <button class="prayer-tab ${this._prFilter !== 'done' ? 'on' : ''}" data-f="todo">기도 중 <b>0</b></button>
+        <button class="prayer-tab ${this._prFilter === 'done' ? 'on' : ''}" data-f="done">응답됨 <b>0</b></button>
+      </div>
       <div id="prayerList"></div>
       <div class="my-tip" style="margin-top:14px">응답받은 기도제목은 체크해 두세요. <b>기도제목 ${Prayers.pendingCount()}개</b>가 기도 중입니다.</div>`;
-    App.sheet({ title: '기도노트', body, onMount: (el) => {
+    const draftKey = 'prayerDraft';
+    App.sheet({ title: '기도노트', body,
+      onClose: () => { if (this._prFlush) { try { this._prFlush(); } catch (e) {} this._prFlush = null; } },
+      onMount: (el) => {
       const input = el.querySelector('#prayerNew');
       const listEl = el.querySelector('#prayerList');
+      /* 적던 기도제목은 창을 닫아도 남게 (추가하면 지움) */
+      const keepDraft = () => {
+        const v = input.value;
+        if (v.trim()) DB.saveNow(draftKey, v); else DB.saveNow(draftKey, null);
+      };
+      this._prFlush = keepDraft;
+      let kTimer = null;
+      input.addEventListener('input', () => { clearTimeout(kTimer); kTimer = setTimeout(keepDraft, 500); });
+      const keptDraft = DB.read(draftKey, '');
+      if (typeof keptDraft === 'string' && keptDraft.trim()) input.value = keptDraft;
       const render = () => {
-        const list = Prayers.get();
+        const all = Prayers.get();
+        const doneN = all.filter(p => p.done).length;
+        const todoN = all.length - doneN;
+        const filter = this._prFilter === 'done' ? 'done' : 'todo';
+        /* 칩의 숫자는 언제나 전체 기준 — 지금 보이는 목록과 상관없이 */
+        const tabs = el.querySelector('#prayerTabs');
+        if (tabs) {
+          tabs.querySelectorAll('[data-f]').forEach(b => {
+            const isDone = b.dataset.f === 'done';
+            b.classList.toggle('on', (b.dataset.f === 'done') === (filter === 'done'));
+            const n = b.querySelector('b'); if (n) n.textContent = isDone ? doneN : todoN;
+          });
+        }
+        const list = all.filter(p => (filter === 'done' ? p.done : !p.done));
         if (!list.length) {
-          listEl.innerHTML = `<div class="lib-empty">아직 기도제목이 없어요.<br>위 칸에 오늘의 기도제목을 적어 보세요 🙏</div>`;
+          listEl.innerHTML = !all.length
+            ? `<div class="lib-empty">아직 기도제목이 없어요.<br>위 칸에 오늘의 기도제목을 적어 보세요 🙏</div>`
+            : (filter === 'done'
+              ? `<div class="lib-empty">아직 응답된 기도가 없어요.<br>응답받은 제목은 체크해 두면 여기에 모입니다</div>`
+              : `<div class="lib-empty">기도 중인 제목이 없어요.<br>모두 응답되었습니다 — 감사합니다 🎉</div>`);
           return;
         }
         listEl.innerHTML = list.map(p => `
@@ -6106,13 +6536,22 @@ const Library = {
           if (p && p.done) App.toast('응답을 감사합니다 🙏');
         });
         listEl.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+          const before = JSON.parse(JSON.stringify(Prayers.get()));
           Prayers.remove(b.dataset.d); render(); Library.refreshMy(); Home.refresh();
+          App.undoToast('기도제목을 지웠어요', () => {
+            Prayers.save(before); render(); Library.refreshMy(); Home.refresh();
+          });
         });
       };
+      const tabsEl = el.querySelector('#prayerTabs');
+      if (tabsEl) tabsEl.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+        this._prFilter = b.dataset.f === 'done' ? 'done' : 'todo';
+        render();
+      });
       const add = () => {
         const t = input.value.trim();
         if (!t) { input.focus(); return; }
-        Prayers.add(t); input.value = ''; render(); Library.refreshMy(); Home.refresh();
+        Prayers.add(t); input.value = ''; DB.saveNow(draftKey, null); render(); Library.refreshMy(); Home.refresh();
         App.toast('기도제목을 추가했어요 🙏');
       };
       el.querySelector('#prayerAdd').onclick = add;
@@ -6145,6 +6584,15 @@ const Plans = {
     const p = DB.read('plan', null);
     if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
     if (!Array.isArray(p.done) || !Array.isArray(p.counts)) return null;
+    /* 예전 판·가져온 백업에서 일차별 분량이 숫자만 들어 있거나
+       성경에 없는 책 번호가 섞여 있어도 통독표가 열리도록 다듬는다 */
+    p.counts = p.counts.map(v => (Array.isArray(v) ? v.filter(ch =>
+      ch && typeof ch === 'object' && BOOK_BY_ID[ch.b] &&
+      Number.isFinite(ch.c) && ch.c >= 1 && ch.c <= BOOK_BY_ID[ch.b].chapters.length
+    ) : []));
+    p.done = p.done.filter(n => Number.isInteger(n) && n >= 0 && n < p.counts.length)
+                   .sort((a, b) => a - b);
+    if (!p.counts.length) return null;
     return p;
   },
   save(p) { DB.save('plan', p); },
@@ -7557,7 +8005,7 @@ const ChurchCal = {
       <div class="card" style="margin-bottom:12px;background:linear-gradient(150deg,var(--gold-soft),transparent 65%);border-color:rgba(232,196,122,.3)">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <div>
-            <div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:.05em">오늘의 예배 · ${fmtDateKo()} ${WEEK[new Date().getDay()]}</div>
+            <div class="cc-today" style="font-size:11px;font-weight:800;letter-spacing:.05em">오늘의 예배 · ${fmtDateKo()} ${WEEK[new Date().getDay()]}</div>
             <div style="font-size:17px;font-weight:850;margin-top:4px">${esc(svc.name)}</div>
             <div style="font-size:12.5px;color:var(--text2);margin-top:3px">${svc.times.join(' · ')}</div>
             <div style="font-size:11.5px;color:var(--faint);margin-top:3px">${esc(svc.note)}</div>
@@ -7574,18 +8022,18 @@ const ChurchCal = {
 
       ${season ? `
       <div class="card" style="margin-bottom:12px;border-left:3px solid ${season.color}">
-        <div style="font-size:11px;font-weight:800;letter-spacing:.05em;color:${season.color}">교회력 · ${esc(season.name)}</div>
+        <div class="cc-season" style="font-size:11px;font-weight:800;letter-spacing:.05em;--c:${season.color}">교회력 · ${esc(season.name)}</div>
         <div style="font-size:13px;color:var(--text2);margin-top:4px;line-height:1.6">${esc(season.note)}</div>
-        <div style="font-size:10.5px;color:var(--faint);margin-top:4px">${season.start} ~ ${season.end}</div>
+        <div style="font-size:11px;color:var(--faint);margin-top:4px">${season.start} ~ ${season.end}</div>
       </div>` : ''}
 
       <div class="sheet-label">다가오는 일정</div>
       ${up.length ? up.map(e => `
         <div class="lib-item" style="display:flex;align-items:center;gap:11px;margin-bottom:7px">
           <div style="text-align:center;flex:none;width:52px">
-            <div style="font-size:10px;color:var(--faint);font-weight:700">${e.date.slice(5, 7)}월</div>
+            <div style="font-size:11px;color:var(--faint);font-weight:700">${e.date.slice(5, 7)}월</div>
             <div style="font-size:19px;font-weight:850;color:var(--gold);line-height:1.1">${e.date.slice(8, 10)}</div>
-            <div style="font-size:9.5px;color:var(--faint)">${e.dday === 0 ? '오늘' : 'D-' + e.dday}</div>
+            <div style="font-size:11px;color:var(--faint)">${e.dday === 0 ? '오늘' : 'D-' + e.dday}</div>
           </div>
           <div style="flex:1;min-width:0">
             <div style="font-size:13.5px;font-weight:750">${esc(e.name)}</div>
@@ -7598,7 +8046,7 @@ const ChurchCal = {
         ${this.special.map(s => `<span class="chip">${s.m}/${s.d} ${esc(s.name)}</span>`).join('')}
       </div>
       <button class="btn btn-ghost wide" id="calEdit" style="margin-top:16px">내 일정 추가 · 관리</button>
-      <div style="font-size:10.5px;color:var(--faint);margin-top:10px;line-height:1.6">일정은 주보 기준입니다. 자세한 내용은 교회 홈페이지나 주보를 확인해 주세요.</div>`;
+      <div style="font-size:11px;color:var(--faint);margin-top:10px;line-height:1.65">일정은 주보 기준입니다. 자세한 내용은 교회 홈페이지나 주보를 확인해 주세요.</div>`;
 
     App.sheet({ title: '교회 캘린더', body, onMount: (el) => {
       // 성도가 직접 일정을 넣는 화면(당회·구역모임 등) — 예전에는 들어갈 길이 없었다
@@ -7642,7 +8090,7 @@ const QT = {
   questionSets: [
     { observe: '이 말씀에서 하나님이 어떤 분이신지 붙잡아 보세요.', meaning: '이 말씀이 지금 나의 상황과 어떻게 연결되나요?', apply: '이 말씀을 따라 오늘 내가 해야 할 한 가지는 무엇인가요?' },
     { observe: '반복되거나 강조되는 단어·표현은 무엇인가요?', meaning: '이 말씀 앞에서 내가 회개해야 할 부분은 무엇일까요?', apply: '가족이나 이웃에게 이 말씀을 어떻게 나눌 수 있을까요?' },
-    { observe: '이 말씀을 주신 상황(맥락)은 무엇인가요?', meaning: '이 말씀이 나에게 주는 위로나 약속은 무엇인가요?', apply: '오늘 이 말씀을 기억하기 위해 무엇을 실천할까요?' },
+    { observe: '이 말씀을 주신 상황(맥락)은 무엇인가요?', meaning: '이 말씀이 나에게 주시는 위로나 약속은 무엇인가요?', apply: '오늘 이 말씀을 기억하기 위해 무엇을 실천할까요?' },
     { observe: '이 말씀에서 드러나는 하나님의 성품은 무엇인가요?', meaning: '내가 하나님을 오해해 온 부분이 있다면 무엇인가요?', apply: '이 말씀을 붙잡고 오늘 누구를 위해 기도할까요?' },
     { observe: '이 말씀에서 예수님은 어떻게 보여지나요?', meaning: '이 말씀이 주는 소망은 무엇인가요?', apply: '오늘 이 소망을 붙잡고 내릴 결단은 무엇인가요?' },
   ],
@@ -7713,12 +8161,12 @@ const QT = {
         <div class="qt-num">2</div>
         <div class="qt-body">
           <b>하나님 말씀 읽기</b>
-          <p class="qt-hint">위의 오늘 구절을 세 번 읽어 보세요</p>
+          <p class="qt-hint">위의 말씀을 세 번 읽어 보세요</p>
           <div class="qt-row">
             <button class="action-btn" id="qtSpeak">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg> 듣기
             </button>
-            <button class="action-btn" id="qtRead">읽음 <b id="qtReadN">${cur.readCount || 0}</b>/3</button>
+            <button class="action-btn" id="qtRead"><span>읽음 <b id="qtReadN">${cur.readCount || 0}</b>/3</span></button>
             <button class="action-btn" id="qtScroll">스크롤로 보기</button>
           </div>
         </div>
@@ -7727,7 +8175,8 @@ const QT = {
       <div class="qt-step">
         <div class="qt-num">3</div>
         <div class="qt-body">
-          <b>질문 하기</b>
+          <b>질문하기</b>
+          <p class="qt-hint">적는 대로 자동 저장돼요 · 창을 닫아도 남습니다</p>
           <p class="qt-q">Q1. ${esc(q.observe)}</p>
           <textarea class="sheet-textarea qt-ta" id="qtA1" placeholder="말씀에서 본 것을 적어 보세요">${esc(cur.a1)}</textarea>
           <p class="qt-q">Q2. ${esc(q.meaning)}</p>
@@ -7740,7 +8189,7 @@ const QT = {
       <div class="qt-step">
         <div class="qt-num">4</div>
         <div class="qt-body">
-          <b>말씀 기도문 작성</b>
+          <b>말씀으로 기도하기</b>
           <textarea class="sheet-textarea qt-ta" id="qtPray" placeholder="이 말씀을 붙잡고 기도문을 써 보세요">${esc(cur.prayer)}</textarea>
           <div class="qt-row" style="margin-top:9px">
             <button class="action-btn" id="qtToPrayer">기도노트에 담기</button>
@@ -7754,7 +8203,10 @@ const QT = {
       </div>
       <div class="qt-foot">QT 완료 <b>${this.totalDone()}</b>일 · 연속 <b>${this.streak()}</b>일</div>`;
 
-    App.sheet({ title: '오늘의 QT', body, onMount: (el) => {
+    App.sheet({ title: '오늘의 QT', body,
+      /* 창을 닫아도 적은 내용이 사라지지 않게 — 닫히기 직전 값을 저장해 둔다 */
+      onClose: () => { if (this._flush) { try { this._flush(); } catch (e) {} this._flush = null; } },
+      onMount: (el) => {
       let readCount = cur.readCount || 0;
       const collect = () => ({
         readCount,
@@ -7763,11 +8215,28 @@ const QT = {
         a3: el.querySelector('#qtA3').value,
         prayer: el.querySelector('#qtPray').value,
       });
+      /* 적는 대로 0.7초 뒤 자동 저장 — 실수로 창을 닫거나 앱이 꺼져도 남는다 */
+      const latest = collect();
+      const flush = () => {
+        if (!(latest.a1 || latest.a2 || latest.a3 || latest.prayer)) return;
+        this.save(todayKey(), latest);
+      };
+      this._flush = flush;
+      let tTimer = null;
+      el.querySelectorAll('.qt-ta').forEach(t => t.addEventListener('input', () => {
+        Object.assign(latest, { a1: el.querySelector('#qtA1').value, a2: el.querySelector('#qtA2').value,
+          a3: el.querySelector('#qtA3').value, prayer: el.querySelector('#qtPray').value });
+        clearTimeout(tTimer); tTimer = setTimeout(flush, 700);
+      }));
 
       el.querySelector('#qtRead').onclick = () => {
         readCount = Math.min(3, readCount + 1);
         el.querySelector('#qtReadN').textContent = readCount;
-        if (readCount >= 3) App.toast('세 번 읽었어요. 말씀이 마음에 새겨지길 🙏');
+        if (readCount >= 3 && !el.querySelector('#qtRead').dataset.full) {
+          el.querySelector('#qtRead').dataset.full = '1';
+          el.querySelector('#qtRead').innerHTML = '<span>읽음 <b id="qtReadN">3</b>/3 ✓</span>';
+          App.toast('세 번 읽었어요. 말씀이 마음에 새겨지길 🙏');
+        }
         this.save(todayKey(), { readCount });
       };
 
@@ -7784,10 +8253,19 @@ const QT = {
         setTimeout(() => { Feed.jumpTo({ b: v.b, c: v.c, v: v.v }); App.go('feed'); }, 220);
       };
 
+      let addedText = '';
       el.querySelector('#qtToPrayer').onclick = () => {
         const p = el.querySelector('#qtPray').value.trim();
         const base = p || this.openPrayer();
-        Prayers.add(`[${fmtDateKo()}] ${base}`);
+        const entry = `[${fmtDateKo()}] ${base}`;
+        /* 창을 닫았다 다시 열어도 같은 글이 또 담기지 않게 — 기도노트에 이미 있는지 본다 */
+        const has = Prayers.get().some(x => {
+          const t = String((x && x.text) || '').trim();
+          return t === entry || t.endsWith(base);
+        });
+        if (has || base === addedText) { App.toast('이미 기도노트에 담았어요'); return; }
+        addedText = base;
+        Prayers.add(entry);
         if (window.Library) Library.refreshMy();
         if (window.Home) Home.refresh();
         App.toast('기도노트에 담았어요 🙏');
@@ -8593,7 +9071,40 @@ const SermonNotes = {
         <button class="btn btn-gold wide" id="snSave">${id ? '수정 저장' : '노트 저장'}</button>
       </div>`;
 
-    App.sheet({ title: id ? '설교 노트 수정' : '새 설교 노트', body, onMount: (el) => {
+    /* 적는 대로 임시 저장 — 창을 닫거나 뒤로가기로 나가도 글이 남는다 (id별로 따로) */
+    const draftKey = 'snDraft_' + (id || 'new');
+    App.sheet({ title: id ? '설교 노트 수정' : '새 설교 노트', body,
+      onClose: () => { if (this._snFlush) { try { this._snFlush(); } catch (e) {} this._snFlush = null; } },
+      onMount: (el) => {
+      const fields = () => ({
+        date: el.querySelector('#snDate').value,
+        title: el.querySelector('#snTitle').value,
+        ref: el.querySelector('#snRef').value,
+        pastor: el.querySelector('#snPastor').value,
+        summary: el.querySelector('#snSummary').value,
+        apply: el.querySelector('#snApply').value,
+      });
+      const saveDraft = () => {
+        const f = fields();
+        if (!(f.title.trim() || f.ref.trim() || f.pastor.trim() || f.summary.trim() || f.apply.trim())) {
+          DB.saveNow(draftKey, null); return;
+        }
+        DB.saveNow(draftKey, f);
+      };
+      this._snFlush = saveDraft;
+      let dTimer = null;
+      ['#snDate', '#snTitle', '#snRef', '#snPastor', '#snSummary', '#snApply'].forEach(sel => {
+        const f = el.querySelector(sel);
+        if (f) f.addEventListener('input', () => { clearTimeout(dTimer); dTimer = setTimeout(saveDraft, 600); });
+      });
+      /* 지난번에 적던 글 불러오기 */
+      const dr = DB.read(draftKey, null);
+      if (dr && typeof dr === 'object' && (dr.title || dr.summary || dr.apply)) {
+        const put = (sel, v) => { const f = el.querySelector(sel); if (f && v) f.value = v; };
+        put('#snDate', dr.date); put('#snTitle', dr.title); put('#snRef', dr.ref);
+        put('#snPastor', dr.pastor); put('#snSummary', dr.summary); put('#snApply', dr.apply);
+        App.toast('적던 노트를 불러왔어요');
+      }
       el.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
         const raw = b.dataset.t;
         const m = raw.match(/^(.*)\s\((.+)\)$/);
@@ -8603,7 +9114,11 @@ const SermonNotes = {
       el.querySelectorAll('[data-ref]').forEach(b => b.onclick = () => {
         el.querySelector('#snRef').value = b.dataset.ref;
       });
-      el.querySelector('#snCancel').onclick = () => { App.closeSheet(); setTimeout(() => this.open(), 220); };
+      el.querySelector('#snCancel').onclick = () => {
+        DB.saveNow(draftKey, null);      // 취소하면 임시 저장도 지운다
+        this._snFlush = null;
+        App.closeSheet(); setTimeout(() => this.open(), 220);
+      };
       el.querySelector('#snSave').onclick = () => {
         const data = {
           date: el.querySelector('#snDate').value || todayKey(),
@@ -8614,6 +9129,8 @@ const SermonNotes = {
           apply: el.querySelector('#snApply').value.trim(),
         };
         if (!data.title && !data.summary) { App.toast('제목이나 요약을 적어주세요'); return; }
+        DB.saveNow(draftKey, null);     // 저장했으니 임시 저장은 지운다
+        this._snFlush = null;
 
         // 본문 참조가 유효하면 스크롤 성경 링크 버튼 추가
         const parsed = Bible.parseRef(data.ref);
@@ -9961,6 +10478,7 @@ const Transcribe = {
   },
 
   bind(el, stage, p, text) {
+    /* (임시 저장은 onInput 안에서) */
     const input = stage.querySelector('#trInput');
     const targetEl = stage.querySelector('#trTarget');
     const bar = stage.querySelector('#trBar');
@@ -10002,6 +10520,14 @@ const Transcribe = {
       return { match, done, firstBad };
     };
 
+    /* 적는 도중에도 남겨 둔다 — 창을 닫거나 앱이 꺼져도 이어서 쓸 수 있게 */
+    let draftT = null;
+    const saveDraft = () => {
+      const st = this.state;
+      if (!st || st.done) return;
+      if (!input.value) { DB.saveNow('trDraft_' + st.id, null); return; }
+      DB.saveNow('trDraft_' + st.id, { v: input.value, errors, start: st.start, at: Date.now() });
+    };
     const onInput = () => {
       const st = this.state;
       if (!st || st.done) return;
@@ -10011,6 +10537,7 @@ const Transcribe = {
       const r = paint(typed);
       if (r.firstBad >= 0 && !input.dataset.wasBad) { errors++; input.dataset.wasBad = '1'; }
       if (r.firstBad < 0) delete input.dataset.wasBad;
+      clearTimeout(draftT); draftT = setTimeout(saveDraft, 500);
       if (r.done) this.complete(el, p, text, errors);
     };
 
@@ -10035,6 +10562,17 @@ const Transcribe = {
       input.focus();
     };
     paint('');
+
+    /* 지난번에 적던 글이 있으면 이어서 */
+    const dr = DB.read('trDraft_' + (this.state ? this.state.id : ''), null);
+    if (dr && typeof dr === 'object' && dr.v) {
+      input.value = dr.v;
+      errors = Number(dr.errors) || 0;
+      this.state.started = true;
+      this.state.start = Number(dr.start) || Date.now();
+      paint(this.norm(dr.v));
+      info.textContent = '지난번에 적던 곳부터 이어서 씁니다';
+    }
   },
 
   complete(el, p, text, errors) {
@@ -10051,6 +10589,7 @@ const Transcribe = {
     });
     while (log.length > 100) log.shift();
     DB.saveNow('transcripts', log);
+    DB.saveNow('trDraft_' + st.id, null);   // 완성했으니 임시 저장은 지운다
 
     const stage = el.querySelector('#trStage');
     stage.querySelector('.tr-card').innerHTML = `
@@ -10508,7 +11047,8 @@ const ChurchPrint = {
     const s = State.get();
     const st = DB.read('settings', {});
     const today = todayKey();
-    const saved = DB.read('printOrder', null);
+    const savedRaw = DB.read('printOrder', null);
+    const saved = (savedRaw && typeof savedRaw === 'object' && !Array.isArray(savedRaw)) ? savedRaw : {};
     const body = document.createElement('div');
     body.className = 'cp-body';
     body.innerHTML = `
@@ -10517,21 +11057,21 @@ const ChurchPrint = {
         <span>예배 순서를 편집해 PDF로 저장하거나 바로 인쇄할 수 있어요.<br>인쇄 시 잉크가 적게 드는 밝은 서식으로 출력됩니다.</span>
       </div>
       <div class="cp-form">
-        <label class="cp-row"><span>예배명</span><input id="cpTitle" value="주일 예배" maxlength="24"></label>
+        <label class="cp-row"><span>예배명</span><input id="cpTitle" value="${esc(saved.title || '주일 예배')}" maxlength="24"></label>
         <label class="cp-row"><span>날짜</span><input id="cpDate" type="date" value="${today}"></label>
-        <label class="cp-row"><span>설교 제목</span><input id="cpSermon" placeholder="예: 여호와께서 여기까지 도우셨다" maxlength="40"></label>
-        <label class="cp-row"><span>본문</span><input id="cpRef" placeholder="예: 사무엘상 7:12" maxlength="24"></label>
-        <label class="cp-row"><span>설교자</span><input id="cpPastor" value="강신정 목사" maxlength="16"></label>
-        <label class="cp-row"><span>예배 인도자</span><input id="cpLeader" placeholder="이름" maxlength="16"></label>
-        <label class="cp-row"><span>찬양 인도자</span><input id="cpWorship" placeholder="이름" maxlength="16"></label>
-        <label class="cp-row"><span>기도자</span><input id="cpPrayer" placeholder="이름" maxlength="16"></label>
+        <label class="cp-row"><span>설교 제목</span><input id="cpSermon" value="${esc(saved.sermon || '')}" placeholder="예: 여호와께서 여기까지 도우셨다" maxlength="40"></label>
+        <label class="cp-row"><span>본문</span><input id="cpRef" value="${esc(saved.ref || '')}" placeholder="예: 사무엘상 7:12" maxlength="24"></label>
+        <label class="cp-row"><span>설교자</span><input id="cpPastor" value="${esc(saved.pastor || '강신정 목사')}" maxlength="16"></label>
+        <label class="cp-row"><span>예배 인도자</span><input id="cpLeader" value="${esc(saved.leader || '')}" placeholder="이름" maxlength="16"></label>
+        <label class="cp-row"><span>찬양 인도자</span><input id="cpWorship" value="${esc(saved.worship || '')}" placeholder="이름" maxlength="16"></label>
+        <label class="cp-row"><span>기도자</span><input id="cpPrayer" value="${esc(saved.prayer || '')}" placeholder="이름" maxlength="16"></label>
       </div>
       <div class="sheet-label" style="margin-top:14px">예배 순서 (줄마다 한 단계)</div>
-      <textarea id="cpOrder" class="cp-area" rows="7">${esc((saved && saved.order ? saved.order : this.DEFAULT_ORDER).join('\n'))}</textarea>
+      <textarea id="cpOrder" class="cp-area" rows="7">${esc((Array.isArray(saved.order) && saved.order.length ? saved.order : this.DEFAULT_ORDER).join('\n'))}</textarea>
       <div class="sheet-label" style="margin-top:14px">광고 · 공지 (줄마다 한 항목)</div>
-      <textarea id="cpNotice" class="cp-area" rows="4">${esc((saved && saved.notice ? saved.notice : this.DEFAULT_NOTICE).join('\n'))}</textarea>
+      <textarea id="cpNotice" class="cp-area" rows="4">${esc((Array.isArray(saved.notice) && saved.notice.length ? saved.notice : this.DEFAULT_NOTICE).join('\n'))}</textarea>
       <div class="sheet-label" style="margin-top:14px">예배 후 성도들을 위한 말씀</div>
-      <label class="cp-row"><span>오늘의 말씀</span><input id="cpVerseRef" value="시편 23:1" maxlength="20"></label>
+      <label class="cp-row"><span>오늘의 말씀</span><input id="cpVerseRef" value="${esc(saved.verseRef || '시편 23:1')}" maxlength="20"></label>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn btn-ghost wide" id="cpPdf">PDF 저장</button>
         <button class="btn btn-gold wide" id="cpPrint">인쇄하기</button>
@@ -10540,15 +11080,23 @@ const ChurchPrint = {
       <div class="sheet-label" style="margin-top:16px">미리보기</div>
       <div class="cp-preview"><div id="cpPaper" class="cp-paper"></div></div>`;
 
-    App.sheet({ title: '주보 · 예배 순서', body, onMount: (el) => {
+    App.sheet({ title: '주보 · 예배 순서', body,
+      /* 창을 닫거나 뒤로가기로 나가도 적은 순서지가 남게 */
+      onClose: () => { if (this._cpFlush) { try { this._cpFlush(); } catch (e) {} this._cpFlush = null; } },
+      onMount: (el) => {
       const render = () => this.renderPaper(el);
+      const saveDraft = () => { DB.saveNow('printOrder', this.pack(this.values(el))); };
+      this._cpFlush = saveDraft;
+      let dTimer = null;
       const inputs = el.querySelectorAll('input, textarea');
-      inputs.forEach(i => i.addEventListener('input', render));
+      inputs.forEach(i => {
+        i.addEventListener('input', () => { render(); clearTimeout(dTimer); dTimer = setTimeout(saveDraft, 500); });
+        i.addEventListener('change', () => { render(); clearTimeout(dTimer); dTimer = setTimeout(saveDraft, 500); });
+      });
       render();
-      el.querySelector('#cpPrint').onclick = () => this.print(el);
-      el.querySelector('#cpPdf').onclick = () => this.print(el, true);
-      // 현재 상태 저장 (원본 입력값 보존)
-      DB.save('printOrder', {});
+      el.querySelector('#cpPrint').onclick = () => { saveDraft(); this.print(el); };
+      el.querySelector('#cpPdf').onclick = () => { saveDraft(); this.print(el, true); };
+      if (saved.sermon || saved.ref) App.toast('지난번에 적은 순서지를 불러왔어요');
     }});
   },
 
@@ -10623,10 +11171,19 @@ const ChurchPrint = {
       </div>`;
   },
 
+  /* 저장 형식 — 이 한 곳에서만 만든다 (인쇄·닫기·자동 저장 모두 같은 모양) */
+  pack(v) {
+    return {
+      title: v.title, date: v.date, sermon: v.sermon, ref: v.ref, pastor: v.pastor,
+      leader: v.leader, worship: v.worship, prayer: v.prayer,
+      order: v.order, notice: v.notice, verseRef: v.verseRef
+    };
+  },
+
   print(el, pdf) {
     const d = this.values(el);
-    // 입력값 저장 (다음에 열 때 유지)
-    DB.saveNow('printOrder', { order: d.order, notice: d.notice });
+    // 인쇄 직전에도 전 칸을 저장 (다음에 열 때 그대로)
+    DB.saveNow('printOrder', this.pack(d));
     const host = document.getElementById('printRoot');
     if (!host) { App.toast('인쇄 준비 중 문제가 생겼습니다'); return; }
     host.innerHTML = el.querySelector('#cpPaper').outerHTML;
@@ -10726,7 +11283,12 @@ const Worship = {
   },
 
   open() {
-    const st = this.get();
+    const saved = this.get();
+    const draft = DB.read('wsDraft', null);
+    /* 저장본과 똑같은 임시본이면 굳이 불러왔다고 알리지 않는다 */
+    const hasDraft = !!(draft && typeof draft === 'object' && Array.isArray(draft.songs)
+      && JSON.stringify(draft) !== JSON.stringify(saved));
+    const st = hasDraft ? draft : saved;
     const body = document.createElement('div');
     body.innerHTML = `
       <div class="ws-tabs">
@@ -10764,7 +11326,17 @@ const Worship = {
         <div id="wsList"></div>
       </div>`;
 
-    App.sheet({ title: '찬양 콘티', body, onMount: (el) => {
+    App.sheet({ title: '찬양 콘티', body,
+      /* 창을 닫거나 뒤로가기로 나가도 적던 콘티가 남게 */
+      onClose: () => { if (this._wsFlush) { try { this._wsFlush(); } catch (e) {} this._wsFlush = null; } },
+      onMount: (el) => {
+      const saveDraft = () => { try { DB.saveNow('wsDraft', this.collect(el)); } catch (e) {} };
+      this._wsFlush = saveDraft;
+      let dTimer = null;
+      const schedule = () => { clearTimeout(dTimer); dTimer = setTimeout(saveDraft, 500); };
+      el.addEventListener('input', schedule);
+      el.addEventListener('change', schedule);
+      if (hasDraft) App.toast('적던 콘티를 불러왔어요');
       const tabs = el.querySelectorAll('[data-ws]');
       tabs.forEach(t => t.onclick = () => {
         tabs.forEach(x => x.classList.toggle('on', x === t));
@@ -10780,7 +11352,7 @@ const Worship = {
         wrap.appendChild(div.firstElementChild);
         this.bindRows(el);
       };
-      el.querySelector('#wsSave').onclick = () => this.save(el);
+      el.querySelector('#wsSave').onclick = () => { DB.saveNow('wsDraft', null); this._wsFlush = null; this.save(el); };
       el.querySelector('#wsCopy').onclick = () => this.copyOut(el);
       el.querySelector('#wsPrint').onclick = () => this.print(el);
       this.renderLib(el);
@@ -10845,7 +11417,7 @@ const Worship = {
       App.toast('찬양을 추가했어요');
       const wrap = el.querySelector('#wsRows');
       const emptyRow = [...wrap.querySelectorAll('.ws-row')].find(r => !r.querySelector('.ws-song').value);
-      if (emptyRow) emptyRow.querySelector('.ws-song').value = id;
+      if (emptyRow) { emptyRow.querySelector('.ws-song').value = id; emptyRow.querySelector('.ws-song').dispatchEvent(new Event('change', { bubbles: true })); }
       else {
         const div = document.createElement('div');
         div.innerHTML = this.rowHTML({ part: '찬양', lib: id }, wrap.children.length);
@@ -11289,7 +11861,9 @@ const Devotional = {
       </div>
       <div class="my-tip" style="margin-top:16px">하루 한 구절 · 한 질문 · 짧은 기록으로 30일을 걸어갑니다.<br>기록한 내용은 이 기기에만 저장됩니다.</div>`;
 
-    App.sheet({ title: '30일 말씀 산책', body, onMount: (el) => {
+    App.sheet({ title: '30일 말씀 산책', body,
+      onClose: () => { if (this._dvdFlush) { try { this._dvdFlush(); } catch (e) {} this._dvdFlush = null; } },
+      onMount: (el) => {
       el.querySelectorAll('[data-dv]').forEach(b => b.onclick = () => this.openDay(+b.dataset.dv));
       el.querySelector('#dvToday').onclick = () => this.openDay(cur);
     }});
@@ -11328,7 +11902,9 @@ const Devotional = {
         <button class="btn btn-ghost wide" id="dvdNext" ${d === 30 ? 'disabled' : ''}>다음 →</button>
       </div>`;
 
-    App.sheet({ title: '30일 말씀 산책', body, onMount: (el) => {
+    App.sheet({ title: '30일 말씀 산책', body,
+      onClose: () => { if (this._dvdFlush) { try { this._dvdFlush(); } catch (e) {} this._dvdFlush = null; } },
+      onMount: (el) => {
       el.querySelector('#dvdOpen').onclick = () => { const id = item.ref; App.closeSheet(); setTimeout(() => Deep.openVerse(id), 250); };
       el.querySelector('#dvdSave').onclick = () => {
         const m = Marks.get();
@@ -11345,6 +11921,7 @@ const Devotional = {
         if (window.Library) Library.refreshMy();
         if (!silent) App.toast(t ? '나눔 기록을 저장했어요 ✓' : '기록을 비웠습니다');
       };
+      this._dvdFlush = () => save(true);      // 뒤로가기로 닫아도 적은 글이 남게
       el.querySelector('#dvdSaveBtn').onclick = () => save(false);
       el.querySelector('#dvdInput').addEventListener('blur', () => save(true));
       el.querySelector('#dvdPrev').onclick = () => { save(true); this.openDay(d - 1); };
@@ -11484,12 +12061,16 @@ const Gratitude = {
       </div>
       <div class="my-tip" style="margin-top:16px">감사는 훈련입니다. 하루 세 가지면 1년에 1,095가지가 됩니다.<br>범사에 감사하라 (살전 5:18)</div>`;
 
-    App.sheet({ title: '감사 일기', body, onMount: (el) => {
+    const draftKey = 'grDraft';
+    App.sheet({ title: '감사 일기', body,
+      onClose: () => { if (this._grFlush) { try { this._grFlush(); } catch (e) {} this._grFlush = null; } },
+      onMount: (el) => {
       const add = () => {
         const inp = el.querySelector('#grInput');
         if (!inp.value.trim()) { App.toast('감사한 일을 적어주세요'); inp.focus(); return; }
         this.add(inp.value);
         inp.value = '';
+        DB.saveNow(draftKey, null);
         // 오늘 목록만 갱신
         el.querySelector('#grToday').innerHTML = this.renderList(todayKey(), this.todayItems());
         this.bindDel(el);
@@ -11499,11 +12080,23 @@ const Gratitude = {
         el.querySelector('.gr-stats').innerHTML = `<span>연속 <b>${this.streak()}일</b></span><span>누적 <b>${this.count()}가지</b></span><span>기록한 날 <b>${Object.keys(this.all()).length}일</b></span>`;
         App.toast('감사를 담았어요 🙏');
       };
+      /* 적던 감사 한 줄은 창을 닫아도 남게 */
+      const inp0 = el.querySelector('#grInput');
+      const keepDraft = () => {
+        const v = inp0.value;
+        if (v.trim()) DB.saveNow(draftKey, v); else DB.saveNow(draftKey, null);
+      };
+      this._grFlush = keepDraft;
+      let gTimer = null;
+      inp0.addEventListener('input', () => { clearTimeout(gTimer); gTimer = setTimeout(keepDraft, 500); });
+      const keptGr = DB.read(draftKey, '');
+      if (typeof keptGr === 'string' && keptGr.trim()) inp0.value = keptGr;
       el.querySelector('#grAdd').onclick = add;
       el.querySelector('#grInput').addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
       el.querySelectorAll('[data-grchip]').forEach(b => b.onclick = () => {
         const inp = el.querySelector('#grInput');
         inp.value = (inp.value ? inp.value + ' ' : '') + b.dataset.grchip + ' ';
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
         inp.focus();
       });
       this.bindDel(el);
@@ -11523,8 +12116,13 @@ const Gratitude = {
 
   bindDel(el) {
     el.querySelectorAll('.gr-del').forEach(b => b.onclick = () => {
+      const before = JSON.parse(JSON.stringify(DB.read('gratitude', {}) || {}));
       this.remove(b.dataset.del, +b.dataset.idx);
-      App.toast('삭제했어요');
+      App.undoToast('감사 한 줄을 지웠어요', () => {
+        DB.saveNow('gratitude', before);
+        if (window.Library) Library.refreshMy();
+        this.renderHome(); this.open();
+      });
       this.open();   // 다시 그리기
     });
   },
@@ -13152,7 +13750,7 @@ const WrapUp = {
     const stat = (n, label, unit = '') => `
       <div style="text-align:center;padding:11px 4px;border-radius:13px;background:var(--surface2);border:1px solid var(--line)">
         <b style="display:block;font-size:19px;font-weight:800;color:var(--gold);line-height:1.25">${n}${unit ? `<i style="font-style:normal;font-size:11.5px;color:var(--faint);font-weight:600">${unit}</i>` : ''}</b>
-        <span style="font-size:10.5px;color:var(--faint);line-height:1.4;display:block;margin-top:2px">${label}</span>
+        <span style="font-size:11px;color:var(--faint);line-height:1.45;display:block;margin-top:3px">${label}</span>
       </div>`;
 
     body.innerHTML = `
@@ -14122,6 +14720,359 @@ window.Talent = Talent;
 
 </script>
 <script>
+/* ==== js/members.js ==== */
+/* ==========================================================
+   한빛성경 · members.js — 성도 관리 (이름 · 생일 · 메모)
+   생일이 다가오면 홈 「다가오는 일」에 자동으로 떠오른다.
+   ========================================================== */
+'use strict';
+
+const Members = {
+  KEY: 'members',
+
+  /* 저장된 성도 목록 — 모양이 조금 어긋나도 읽을 수 있게 다듬는다 */
+  get() {
+    const raw = DB.read(this.KEY, []);
+    const arr = Array.isArray(raw) ? raw : [];
+    return arr.filter(x => x && x.name && /^\d{1,2}-\d{1,2}$/.test(String(x.md || '')))
+      .map((x, i) => {
+        const [mm, dd] = String(x.md).split('-').map(n => parseInt(n, 10));
+        const md = `${String(Math.min(12, Math.max(1, mm))).padStart(2, '0')}-${String(Math.min(31, Math.max(1, dd))).padStart(2, '0')}`;
+        return {
+          id: x.id || `k${String(x.name).trim()}|${md}`,
+          name: String(x.name).trim().slice(0, 20),
+          md,
+          tag: String(x.tag || '').trim().slice(0, 12),
+          note: String(x.note || '').slice(0, 30)
+        };
+      });
+  },
+
+  save(list) { DB.saveNow(this.KEY, Array.isArray(list) ? list : []); },
+
+  add(name, month, day, note, tag) {
+    const n = String(name || '').trim().slice(0, 20);
+    const m = parseInt(month, 10), d = parseInt(day, 10);
+    if (!n) return { ok: false, why: 'name' };
+    if (!(m >= 1 && m <= 12) || !(d >= 1 && d <= this.lastDay(m))) return { ok: false, why: 'date' };
+    const md = `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const list = this.get();
+    if (list.some(x => x.name === n && x.md === md)) return { ok: false, why: 'dup' };
+    list.push({ id: `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: n, md,
+      tag: String(tag || '').trim().slice(0, 12), note: String(note || '').trim().slice(0, 30) });
+    this.save(list);
+    return { ok: true };
+  },
+
+  remove(id) { this.save(this.get().filter(x => x.id !== id)); },
+
+  lastDay(month) { return new Date(2024, parseInt(month, 10), 0).getDate(); },
+
+  /* 오늘부터 생일까지 남은 날 (올해 지났으면 내년 생일 기준) */
+  daysTo(md, base) {
+    const now = base ? new Date(base) : new Date();
+    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const [mm, dd] = String(md).split('-').map(n => parseInt(n, 10));
+    const at = y => {
+      const t = new Date(y, mm - 1, Math.min(dd, new Date(y, mm, 0).getDate()));
+      return Math.round((t - from) / 86400000);
+    };
+    const d = at(from.getFullYear());
+    return d >= 0 ? d : at(from.getFullYear() + 1);
+  },
+
+  /* 가까운 생일 — dday(0이면 오늘), 날짜 오름차순 */
+  upcoming(within, base) {
+    const lim = typeof within === 'number' ? within : 7;
+    const now = base ? new Date(base) : new Date();
+    return this.get().map(x => ({ ...x, days: this.daysTo(x.md, now) }))
+      .filter(x => x.days <= lim)
+      .sort((a, b) => a.days - b.days || a.name.localeCompare(b.name));
+  },
+
+  /* 직분·구역 목록 — 많이 든 것부터 */
+  tags() {
+    const m = {};
+    this.get().forEach(x => { if (x.tag) m[x.tag] = (m[x.tag] || 0) + 1; });
+    return Object.keys(m).sort((a, b) => m[b] - m[a] || a.localeCompare(b))
+      .map(t => ({ tag: t, n: m[t] }));
+  },
+
+  /* 이름·직분·구역·메모에서 찾기 (띄어쓰기·대소문자 무시) */
+  find(list, q) {
+    const key = String(q || '').replace(/\s+/g, '').toLowerCase();
+    if (!key) return list;
+    return list.filter(x => (x.name + x.tag + x.note).replace(/\s+/g, '').toLowerCase().includes(key));
+  },
+
+  monthCount(base) {
+    const now = base ? new Date(base) : new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    return this.get().filter(x => x.md.slice(0, 2) === mm).length;
+  },
+
+  /* 생일 축하 문구 — 이름과 생일로 골라 늘 같은 문구가 나오게 */
+  blessings() {
+    return [
+      n => `${n}님, 생일을 진심으로 축하드립니다! 주님의 은혜와 평강이 온 가정에 가득하시길 기도합니다. — 논산한빛교회`,
+      n => `${n}님 생일 축하드려요. 새 한 해에도 주님의 사랑이 늘 함께하시길 기도합니다. — 논산한빛교회`,
+      n => `${n}님, 태어나 주심을 감사합니다. 건강과 기쁨이 가득한 한 해 되세요! — 논산한빛교회`,
+      n => `${n}님의 생일을 축하합니다. 올 한 해도 주님 안에서 평안하시고 복된 일이 가득하기를 빕니다. — 논산한빛교회`
+    ];
+  },
+
+  blessingOf(x) {
+    const t = this.blessings();
+    const key = String(x.name) + String(x.md);
+    let h = 0;
+    for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) & 0xffff;
+    const fn = t[h % t.length];
+    return fn(x.name);
+  },
+
+  /* 이번 주(일주일 안) 생일 축하 문구 모음 */
+  weekBlessings() {
+    return this.upcoming(7).map(x => this.blessingOf(x)).join('\n\n');
+  },
+
+  copyText(text, done) {
+    const after = ok => { App.toast(ok ? (done || '복사했어요. 문자에 붙여넣으세요') : '복사하지 못했어요. 길게 눌러 복사해 주세요'); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => after(true)).catch(() => after(this._fallbackCopy(text)));
+        return;
+      }
+    } catch (e) {}
+    after(this._fallbackCopy(text));
+  },
+
+  _fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  },
+
+  /* 명단 인쇄 — 생일(월·일) 순서로 A4 한 장 */
+  print(tag, q) {
+    const all = this.get();
+    let picked = tag ? all.filter(x => x.tag === tag) : all;
+    if (q) picked = this.find(picked, q);
+    const list = picked.slice().sort((a, b) => a.md.localeCompare(b.md));
+    if (!list.length) {
+      App.toast(all.length ? '지금 걸러진 명단이 비어 있어요' : '먼저 성도를 등록해 주세요');
+      return;
+    }
+    const label = [tag, q ? `“${q}”` : ''].filter(Boolean).join(' · ');
+    const host = document.getElementById('printRoot');
+    if (!host) { App.toast('인쇄 준비 중 문제가 생겼습니다'); return; }
+    const d = new Date();
+    const stamp = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+    host.innerHTML = `
+      <div class="cp-paper mem-paper">
+        <div class="cp-head">
+          <div class="cp-church">
+            <b>논산한빛교회</b>
+            <div class="cp-ttl">성도 생일 명단${label ? ' · ' + esc(label) : ''}</div>
+          </div>
+          <div class="cp-when">${stamp} · 모두 ${list.length}명</div>
+        </div>
+        <div class="cp-c-head">생일 순 명단</div>
+        <table class="mem-print">
+          <thead><tr><th>번호</th><th>이름</th><th>직분·구역</th><th>생일</th><th>메모</th></tr></thead>
+          <tbody>
+            ${list.map((x, i) => `<tr>
+              <td class="mp-n">${i + 1}</td>
+              <td class="mp-name">${esc(x.name)}</td>
+              <td class="mp-tag">${esc(x.tag || '')}</td>
+              <td class="mp-bd">${parseInt(x.md.slice(0, 2), 10)}월 ${parseInt(x.md.slice(3), 10)}일</td>
+              <td class="mp-note">${esc(x.note || '')}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+        <div class="mem-print-foot">논산한빛교회 · 충남 논산시 체육로 74 · 041-736-1457</div>
+      </div>`;
+    document.body.classList.add('printing');
+    App.toast('인쇄 대화상자에서 “PDF로 저장”을 고르실 수도 있습니다');
+    setTimeout(() => {
+      window.print();
+      setTimeout(() => { document.body.classList.remove('printing'); host.innerHTML = ''; }, 800);
+    }, 220);
+  },
+
+  /* ───────────────── 화면 ───────────────── */
+  open() {
+    const body = document.createElement('div');
+    const months = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}월</option>`).join('');
+    body.innerHTML = `
+      <div class="mem-add">
+        <input class="prayer-input" id="memName" placeholder="성도 이름 (예: 김은혜)" maxlength="20" enterkeyhint="next">
+        <div class="mem-daterow">
+          <select class="mem-sel" id="memMonth" aria-label="태어난 달">${months}</select>
+          <select class="mem-sel" id="memDay" aria-label="태어난 날"></select>
+          <input class="prayer-input mem-tagin" id="memTag" placeholder="직분·구역 (선택)" maxlength="12">
+        </div>
+        <input class="prayer-input" id="memNote" placeholder="메모 (선택) 예: 생일 축하 문자" maxlength="30">
+        <button class="btn btn-gold" id="memAdd">성도 추가</button>
+      </div>
+      <div class="mem-bar">
+        <button class="btn btn-ghost mem-bar-btn" id="memPrint">명단 인쇄</button>
+        <button class="btn btn-ghost mem-bar-btn" id="memWeek" hidden>이번 주 생일 문자</button>
+      </div>
+      <div class="mem-find" id="memFindWrap" hidden>
+        <svg class="mem-find-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input class="mem-find-input" id="memFind" placeholder="이름·직분·구역으로 찾기" maxlength="20" enterkeyhint="search" aria-label="성도 찾기">
+        <button class="mem-find-clear" id="memFindClear" hidden aria-label="찾기 지우기">✕</button>
+      </div>
+      <div class="mem-filters" id="memFilters" hidden></div>
+      <div id="memList"></div>
+      <div class="my-tip" style="margin-top:14px">생일을 넣어 두면 <b>일주일 전부터 홈 화면</b>에 떠올라 챙길 수 있습니다.</div>`;
+
+    App.sheet({
+      title: '성도 관리', body,
+      onMount: (el) => {
+        const nameEl = el.querySelector('#memName');
+        const mEl = el.querySelector('#memMonth');
+        const dEl = el.querySelector('#memDay');
+        const noteEl = el.querySelector('#memNote');
+        const tagEl = el.querySelector('#memTag');
+        const listEl = el.querySelector('#memList');
+
+        const fillDays = () => {
+          const last = Members.lastDay(mEl.value);
+          const keep = Math.min(parseInt(dEl.value || '1', 10), last);
+          dEl.innerHTML = Array.from({ length: last }, (_, i) => `<option value="${i + 1}">${i + 1}일</option>`).join('');
+          dEl.value = String(keep);
+        };
+        mEl.onchange = fillDays;
+        fillDays();
+        const now = new Date(); mEl.value = String(now.getMonth() + 1); fillDays();
+
+        const render = () => {
+          const all = Members.get().map(x => ({ ...x, days: Members.daysTo(x.md) })).sort((a, b) => a.days - b.days);
+          const soon = all.filter(x => x.days <= 7).length;
+          const tags = Members.tags();
+          /* 고른 직분·구역이 사라졌으면 전체로 돌아간다 */
+          if (this._tag && !tags.some(t => t.tag === this._tag)) this._tag = '';
+          const chipHost = el.querySelector('#memFilters');
+          if (chipHost) {
+            chipHost.hidden = !tags.length;
+            chipHost.innerHTML = tags.length ? [
+              `<button class="mem-chip ${!this._tag ? 'on' : ''}" data-tag="">전체 <b>${all.length}</b></button>`,
+              ...tags.map(t => `<button class="mem-chip ${this._tag === t.tag ? 'on' : ''}" data-tag="${esc(t.tag)}">${esc(t.tag)} <b>${t.n}</b></button>`)
+            ].join('') : '';
+            chipHost.querySelectorAll('[data-tag]').forEach(b => b.onclick = () => {
+              this._tag = b.dataset.tag || '';
+              render();
+            });
+          }
+          const q = this._q || '';
+          const findWrap = el.querySelector('#memFindWrap');
+          if (findWrap) findWrap.hidden = !all.length;
+          const clearBtn = el.querySelector('#memFindClear');
+          if (clearBtn) clearBtn.hidden = !q;
+          let list = this._tag ? all.filter(x => x.tag === this._tag) : all;
+          if (q) list = Members.find(list, q);
+          if (!list.length) {
+            listEl.innerHTML = q
+              ? `<div class="lib-empty">“${esc(q)}”로 찾은 성도가 없어요.<br>이름을 줄여서 찾아보세요 (예: 은혜)</div>`
+              : this._tag
+                ? `<div class="lib-empty">「${esc(this._tag)}」에 해당하는 성도가 없어요.<br>다른 직분·구역을 골라 보세요</div>`
+                : `<div class="lib-empty">아직 등록한 성도가 없어요.<br>이름과 생일을 넣어 보세요 🎂</div>`;
+            return;
+          }
+          const weekBtn = el.querySelector('#memWeek');
+          if (weekBtn) {
+            weekBtn.hidden = !soon;
+            weekBtn.textContent = soon ? `이번 주 생일 문자 (${soon}명)` : '이번 주 생일 문자';
+          }
+          listEl.innerHTML = list.map(x => `
+            <div class="mem-item">
+              <div class="mem-top">
+              <span class="mem-ic" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 20h16"/><path d="M5.5 20v-6.6a2.4 2.4 0 0 1 2.4-2.4h8.2a2.4 2.4 0 0 1 2.4 2.4V20"/><path d="M5.5 16.4h13"/><path d="M12 9.4V7.2"/><circle cx="12" cy="5.6" r="1.15"/></svg>
+              </span>
+              <div class="mem-body">
+                <b>${esc(x.name)}${x.tag ? `<span class="mem-tag">${esc(x.tag)}</span>` : ''}</b>
+                <span>${parseInt(x.md.slice(0, 2), 10)}월 ${parseInt(x.md.slice(3), 10)}일${x.note ? ' · ' + esc(x.note) : ''}</span>
+              </div>
+              <span class="mem-dday ${x.days === 0 ? 'today' : x.days <= 7 ? 'soon' : ''}">${x.days === 0 ? '오늘' : 'D-' + x.days}</span>
+              </div>
+              <div class="mem-acts">
+                <button class="mem-act" data-bless="${esc(x.id)}">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>
+                  생일 문자 복사
+                </button>
+                <button class="mem-del" data-d="${esc(x.id)}" aria-label="${esc(x.name)} 지우기">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                  지우기
+                </button>
+              </div>
+            </div>`).join('');
+          listEl.querySelectorAll('[data-bless]').forEach(b => b.onclick = () => {
+            const m = Members.get().find(x => x.id === b.dataset.bless);
+            if (m) Members.copyText(Members.blessingOf(m), `${m.name}님께 보낼 생일 문자를 복사했어요`);
+          });
+          listEl.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+            const before = JSON.parse(JSON.stringify(Members.get()));
+            Members.remove(b.dataset.d); render(); Library.refreshMy(); Home.refresh();
+            App.undoToast('성도를 지웠어요', () => {
+              Members.save(before); render(); Library.refreshMy(); Home.refresh();
+            });
+          });
+        };
+
+        const add = () => {
+          const typed = nameEl.value.trim();
+          const r = Members.add(nameEl.value, mEl.value, dEl.value, noteEl.value, tagEl.value);
+          if (!r.ok) {
+            if (r.why === 'name') { nameEl.focus(); App.toast('이름을 적어주세요'); }
+            else if (r.why === 'dup') App.toast('이미 등록된 성도예요');
+            else App.toast('생일을 다시 확인해 주세요');
+            return;
+          }
+          nameEl.value = ''; noteEl.value = ''; tagEl.value = '';
+          render(); Library.refreshMy(); Home.refresh();
+          App.toast(`${typed} 생일을 담았어요 🎂`);
+        };
+        el.querySelector('#memAdd').onclick = add;
+        const findEl = el.querySelector('#memFind');
+        let fTimer = null;
+        findEl.addEventListener('input', () => {
+          this._q = findEl.value;
+          clearTimeout(fTimer);
+          fTimer = setTimeout(render, 140);
+        });
+        findEl.addEventListener('keydown', e => { if (e.key === 'Escape') { findEl.value = ''; this._q = ''; render(); } });
+        el.querySelector('#memFindClear').onclick = () => { findEl.value = ''; this._q = ''; render(); findEl.focus(); };
+        this._q = '';
+        el.querySelector('#memPrint').onclick = () => Members.print(this._tag || '', this._q || '');
+        const printBtn = el.querySelector('#memPrint');
+        if (printBtn) printBtn.textContent = '명단 인쇄';
+        const weekBtn0 = el.querySelector('#memWeek');
+        if (weekBtn0) weekBtn0.onclick = () => {
+          const txt = Members.weekBlessings();
+          if (!txt) { App.toast('이번 주에는 생일이 없어요'); return; }
+          Members.copyText(txt, '이번 주 생일 문자를 한 번에 복사했어요');
+        };
+        nameEl.onkeydown = e => { if (e.key === 'Enter') add(); };
+        noteEl.onkeydown = e => { if (e.key === 'Enter') add(); };
+        render();
+      }
+    });
+  }
+};
+window.Members = Members;
+
+</script>
+<script>
 /* ==== js/settings.js ==== */
 /* ==========================================================
    한빛성경 · settings.js — 설정
@@ -14402,7 +15353,28 @@ const SettingsUI = {
           날짜순으로 자동 정렬되고, 지난 일정은 자동으로 빠집니다.<br>홈 캘린더·교회 탭에 바로 반영됩니다.
         </p>
       </div>`;
-    App.sheet({ title: '교회 일정 관리', body, onMount: (el) => {
+    const draftKey = 'evDraft';
+    App.sheet({ title: '교회 일정 관리', body,
+      /* 적던 일정 이름·시간은 창을 닫아도 남게 */
+      onClose: () => { if (this._evFlush) { try { this._evFlush(); } catch (e) {} this._evFlush = null; } },
+      onMount: (el) => {
+      const saveDraft = () => {
+        const name = el.querySelector('#evName').value;
+        const time = el.querySelector('#evTime').value;
+        if (!name.trim() && !time.trim()) { DB.saveNow(draftKey, null); return; }
+        DB.saveNow(draftKey, { name, time });
+      };
+      this._evFlush = saveDraft;
+      let evT = null;
+      ['#evName', '#evTime'].forEach(sel => {
+        const f = el.querySelector(sel);
+        if (f) f.addEventListener('input', () => { clearTimeout(evT); evT = setTimeout(saveDraft, 500); });
+      });
+      const keptEv = DB.read(draftKey, null);
+      if (keptEv && typeof keptEv === 'object') {
+        if (keptEv.name) el.querySelector('#evName').value = keptEv.name;
+        if (keptEv.time) el.querySelector('#evTime').value = keptEv.time;
+      }
       const d = new Date();
       const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       el.querySelector('#evDate').value = today;
@@ -14413,6 +15385,7 @@ const SettingsUI = {
         if (!name) { App.toast('일정 이름을 적어주세요'); return; }
         if (!date) { App.toast('날짜를 골라주세요'); return; }
         ChurchCal.addEvent({ date, name, time, tag: '직접추가' });
+        DB.saveNow(draftKey, null); this._evFlush = null;   // 추가했으니 임시 글은 지운 채로 닫는다
         App.toast('일정을 추가했어요 — 홈 캘린더에 반영됩니다');
         if (window.Home) Home.refresh();
         App.closeSheet();
@@ -14436,10 +15409,15 @@ const SettingsUI = {
       };
 
       el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+        const before = JSON.parse(JSON.stringify(ChurchCal.myEvents ? ChurchCal.myEvents() : (DB.read('churchEvents', []) || [])));
         ChurchCal.removeEvent(+b.dataset.del);
-        App.toast('일정을 지웠어요');
         if (window.Home) Home.refresh();
         App.closeSheet();
+        App.undoToast('일정을 지웠어요', () => {
+          DB.saveNow('churchEvents', before);
+          if (window.Home) Home.refresh();
+          if (window.SettingsUI) SettingsUI.openEvents();
+        });
         setTimeout(() => this.openEvents(), 260);
       });
     }});
