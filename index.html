@@ -2483,6 +2483,25 @@ stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5.
   word-break:keep-all; overflow-wrap:anywhere}
 .hymn-read.lz-lg .hymn-read-body{line-height:1.85; padding:18px 16px}
 
+/* ── 55라운드: 글자 악보(사진 대신 글자로 적는 악보) ───────── */
+.hymn-score-lx{white-space:pre-wrap; word-break:break-word; min-width:0;
+  font-family:ui-monospace, "D2Coding", "Nanum Gothic Coding", Menlo, Consolas, monospace;
+  background:var(--surface2); border:1px solid var(--line2); border-radius:12px;
+  padding:12px 14px; margin:0 0 8px; line-height:1.9; color:var(--text);
+  overflow-x:auto; -webkit-overflow-scrolling:touch; tab-size:4}
+.hymn-score-lx.lz-sm{font-size:14.5px}
+.hymn-score-lx.lz-md{font-size:17.5px}
+.hymn-score-lx.lz-lg{font-size:21px}
+.hymn-score-ta{font-family:ui-monospace, "D2Coding", "Nanum Gothic Coding", Menlo, Consolas, monospace;
+  white-space:pre; overflow-x:auto; tab-size:4}
+.hymn-score-tools{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; min-width:0}
+.hymn-score-tools .btn{min-width:0}
+.hymn-read-lx{white-space:pre-wrap; word-break:break-word; min-width:0;
+  font-family:ui-monospace, "D2Coding", "Nanum Gothic Coding", Menlo, Consolas, monospace;
+  background:var(--surface2); border:1px solid var(--line2); border-radius:12px;
+  padding:10px 12px; margin:0 0 10px; line-height:1.8; color:var(--text2);
+  font-size:13px; overflow-x:auto}
+
 </style>
 </head>
 <body>
@@ -2595,22 +2614,6 @@ stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5.
 
         <!-- 절기 D-DAY -->
         <div class="ddays" id="ddays"></div>
-
-        <!-- 늘 보이는 고정 칸 — 예배 출석부 하나 (나머지는 바로가기에서 고름) -->
-        <div class="home-cards">
-        <!-- 예배 출석부 — 늘 보이는 고정 칸 -->
-        <button class="worship-card attend-card" id="attendCard">
-          <span class="wc-ic" style="background:var(--gold-soft);color:var(--gold)">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.4 3.4 7.6 8 9 4.6-1.4 8-4.6 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
-          </span>
-          <span class="wc-txt">
-            <b>예배 출석부</b>
-            <span id="attendSub">이번 주 예배를 기록해 보세요</span>
-          </span>
-          <span class="wc-badge" id="attendBadge"></span>
-          <svg class="mi-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
-        </div>
 
         <!-- 빠른 실행 — 성도가 직접 고른다 -->
         <div class="sec-head"><h2>바로가기</h2><button class="link edit-pill" id="btnQuickEdit" aria-label="홈 바로가기 고르기"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></svg>편집</button></div>
@@ -4305,7 +4308,9 @@ const QUICK_CATALOG = [
   { id: 'attendance', t: '예배 출석부', cls: 'q-gold', sub: () => { try { return Attendance.summary(); } catch (e) { return '이번 주'; } }, ic: '<path d="M12 3 4 6v6c0 4.4 3.4 7.6 8 9 4.6-1.4 8-4.6 8-9V6z"/><path d="M9 12l2 2 4-4"/>' },
   { id: 'bookinfo', t: '66권 개요', cls: 'q-blue', sub: () => '한눈에', ic: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/>' }
 ];
-const QUICK_DEFAULT = ['worship', 'gratitude', 'people', 'quiz'];
+/* 홈 바로가기 기본값 — 처음 열었을 때 이 5칸이 이 순서대로 놓인다
+   (예배 출석부 · 감사 일기 · 기도노트 · 성경 퀴즈 · 성경 읽기) */
+const QUICK_DEFAULT = ['attendance', 'gratitude', 'prayer', 'quiz', 'feed'];
 const QUICK_MAX = 6;
 
 const Home = {
@@ -12145,6 +12150,30 @@ const Hymnal = {
     DB.saveNow('hymnScore', all);
   },
   scoreCount() { return Object.keys(this.scores()).filter(k => this.exists(+k) && this.score(+k)).length; },
+
+  /* ── 글자 악보 — 사진 대신 코드·계명·절 표시를 '글자'로 적는 악보 ── */
+  scoreTexts() {
+    const v = DB.read('hymnScoreText', {});
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  },
+  scoreText(n) {
+    const all = this.scoreTexts();
+    return typeof all[n] === 'string' ? all[n] : '';
+  },
+  hasScoreText(n) { return !!this.scoreText(n).trim(); },
+  setScoreText(n, txt) {
+    const all = this.scoreTexts();
+    const v = String(txt == null ? '' : txt).replace(/\r/g, '').trim();
+    if (v) all[n] = v; else delete all[n];
+    DB.saveNow('hymnScoreText', all);
+  },
+  scoreTextCount() {
+    return Object.keys(this.scoreTexts()).filter(k => this.exists(+k) && this.scoreText(+k).trim()).length;
+  },
+  scoreTextBytes() {
+    const all = this.scoreTexts();
+    return Object.keys(all).reduce((a, k) => a + (typeof all[k] === 'string' ? all[k].length * 2 : 0), 0);
+  },
   scoreBytes() {
     const all = this.scores();
     return Object.keys(all).reduce((a, k) => a + (typeof all[k] === 'string' ? all[k].length : 0), 0);
@@ -12339,7 +12368,7 @@ const Hymnal = {
       </div>
       <div id="hymnList">${this.rowsHTML(shown, list.length)}</div>
       ${tab === 'all' && !q ? '<div class="faint-sm" style="margin:10px 2px 0;line-height:1.7">첫소리만 쳐도 찾아요 — <b>ㄴㄱㅇ</b> → 나 같은 죄인 살리신</div>' : ''}
-      <div class="hymn-gauge">가사 <b>${this.lyricCount()}곡</b> · ${this.lyricCount() && this.lyricKB() < 1 ? '1KB 미만' : this.lyricKB() + 'KB'} <span class="faint-sm">(가사만 넣으면 645곡도 1MB 안쪽)</span></div>
+      <div class="hymn-gauge">가사 <b>${this.lyricCount()}곡</b> · 글자 악보 <b>${this.scoreTextCount()}곡</b> · ${this.lyricCount() && this.lyricKB() < 1 ? '1KB 미만' : this.lyricKB() + 'KB'} <span class="faint-sm">(가사·글자 악보만 넣으면 645곡도 1MB 안쪽)</span></div>
       <div class="hymn-tools2">
         <button class="btn btn-ghost wide sm" id="hymnBulk">가사 여러 곡 한꺼번에</button>
         <button class="btn btn-ghost wide sm" id="hymnScoreBulk">악보 여러 장 넣기</button>
@@ -12403,7 +12432,8 @@ const Hymnal = {
 
   /* 가사만 크게 — 예배 때 회중이 함께 보는 화면 */
   readHTML() {
-    const n = this._n, ly = this.lyric(n);
+    const n = this._n, ly = this.lyric(n), lx = this.scoreText(n);
+    const lxBlock = lx ? `<pre class="hymn-read-lx">${esc(lx)}</pre>` : '';
     const size = this.lyricSize();
     const pick = (k, t) => `<button class="chip ${size === k ? 'gold' : ''}" data-hlz="${k}">${t}</button>`;
     if (!ly) {
@@ -12413,6 +12443,7 @@ const Hymnal = {
           <div class="hymn-empty-t">${n}장 가사가 아직 비어 있어요</div>
           <p>「가사 적기」로 붙여넣으면 여기서 <b>크게</b> 볼 수 있습니다.</p>
         </div>
+        ${lxBlock}
         <button class="btn btn-gold wide sm" id="hymnReadEdit" style="margin-top:10px">가사 적기</button>
       </div>`;
     }
@@ -12422,6 +12453,7 @@ const Hymnal = {
         <span class="hymn-dno">찬송가 ${n}장</span>
       </div>
       <div class="hymn-read-t">${esc(this.title(n))}</div>
+      ${lxBlock}
       <div class="hymn-read-bar">${pick('sm', '보통')}${pick('md', '크게')}${pick('lg', '아주 크게')}</div>
       <div class="hymn-read-body">${esc(ly)}</div>
       <div class="hymn-nav">
@@ -12449,23 +12481,32 @@ const Hymnal = {
     });
   },
 
-  /* 악보 — 사진을 넣어 두면 가사 위에 보인다 */
+  /* 악보 — 사진으로 넣거나, 사진 없이 '글자'로 적어 넣는다 */
   scoreHTML(n) {
     const img = this.score(n);
+    const lx = this.scoreText(n);
+    const lxBox = lx ? `<pre class="hymn-score-lx lz-${this.lyricSize()}">${esc(lx)}</pre>` : '';
+    const lxBtn = `<button class="btn btn-ghost sm" id="${lx ? 'hymnScoreTextEdit' : 'hymnScoreTextAdd'}">${lx ? '글자 악보 고치기' : '+ 글자 악보 적기'}</button>`;
     if (!img) {
       return `<div class="hymn-score-empty">
+        ${lxBox}
+        ${lx ? `<div class="hymn-score-tools">${lxBtn}</div>` : ''}
         <button class="btn btn-ghost wide sm" id="hymnScoreAdd">+ 악보 사진 넣기</button>
-        <div class="faint-sm" style="margin-top:6px;line-height:1.6">악보는 <b>안 넣으셔도 됩니다</b> — 가사만으로도 충분히 쓰실 수 있어요.<br>
-        악보를 넣으실 때만 사진을 찍어 넣어 주세요(이 폰에만 저장).</div>
+        <div class="faint-sm" style="margin-top:6px;line-height:1.6">${lx
+          ? '글자 악보는 <b>이 폰에만</b> 저장됩니다 — 사진 없이 글자만으로도 충분합니다.'
+          : '악보는 <b>안 넣으셔도 됩니다</b> — 가사만으로도 충분히 쓰실 수 있어요.<br>사진 대신 <b>글자 악보</b>(코드·계명·절 표시)로 적어 넣을 수도 있습니다.'}</div>
+        ${lx ? '' : `<div style="margin-top:8px">${lxBtn}</div>`}
       </div>`;
     }
     return `<div class="hymn-score-wrap">
       <button class="hymn-score-btn" id="hymnScoreZoom" aria-label="악보 크게 보기">
         <img class="hymn-score" src="${img}" alt="${esc(this.title(n))} 악보">
       </button>
+      ${lxBox}
       <div class="hymn-score-tools">
         <button class="btn btn-ghost sm" id="hymnScoreZoom2">크게 보기</button>
-        <button class="btn btn-ghost sm" id="hymnScoreDel">악보 지우기</button>
+        ${lxBtn}
+        <button class="btn btn-ghost sm" id="hymnScoreDel">악보 사진 지우기</button>
       </div>
     </div>`;
   },
@@ -12503,6 +12544,40 @@ const Hymnal = {
       if (!confirm(`${n}장 악보 사진을 지울까요?`)) return;
       this.setScore(n, '');
       App.toast('악보 사진을 지웠어요');
+      this.render();
+    };
+    const lxAdd = el.querySelector('#hymnScoreTextAdd') || el.querySelector('#hymnScoreTextEdit');
+    if (lxAdd) lxAdd.onclick = () => this.editScoreText(n);
+  },
+
+  /* 글자 악보 적기 — 사진 대신 코드·계명·절 표시를 글자로 */
+  editScoreText(n) {
+    const el = this._el;
+    const box = el.querySelector('#hymnScoreBox');
+    if (!box) return;
+    const cur = this.scoreText(n);
+    box.innerHTML = `
+      <div class="sheet-label">${n}장 글자 악보 — 사진 없이 글자로</div>
+      <textarea id="hymnScoreTextTa" class="hymn-text hymn-score-ta" rows="9" placeholder="예)&#10;1절  G        D/F#     Em&#10;     나 같은 죄인 살리신&#10;&#10;후렴  C  D  G&#10;(계명: 도레미 · 코드: G D Em · 절 표시 등 자유롭게)">${esc(cur)}</textarea>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-ghost wide sm" id="hymnSTCancel">취소</button>
+        ${cur ? '<button class="btn btn-ghost wide sm" id="hymnSTDel">지우기</button>' : ''}
+        <button class="btn btn-gold wide sm" id="hymnSTSave">저장</button>
+      </div>
+      <div class="my-tip" style="margin-top:8px">띄어 쓴 자리와 줄바꿈이 <b>그대로</b> 보입니다 — 코드를 가사 위에 나란히 적기 좋습니다.<br>넣은 글자 악보는 <b>이 폰에만</b> 저장되고, 백업 파일에도 함께 담깁니다.</div>`;
+    const ta = box.querySelector('#hymnScoreTextTa');
+    try { ta.focus(); } catch (e) { }
+    box.querySelector('#hymnSTCancel').onclick = () => this.render();
+    const d = box.querySelector('#hymnSTDel');
+    if (d) d.onclick = () => {
+      if (!confirm(`${n}장 글자 악보를 지울까요?`)) return;
+      this.setScoreText(n, '');
+      App.toast('글자 악보를 지웠어요');
+      this.render();
+    };
+    box.querySelector('#hymnSTSave').onclick = () => {
+      this.setScoreText(n, ta.value);
+      App.toast(this.hasScoreText(n) ? '글자 악보를 저장했어요 ✓' : '글자 악보를 비웠어요');
       this.render();
     };
   },
@@ -16925,6 +17000,7 @@ const SettingsUI = {
       hymnRecent: DB.read('hymnRecent', []),
       hymnLyrics: DB.read('hymnLyrics', {}),
       hymnScore: DB.read('hymnScore', {}),
+      hymnScoreText: DB.read('hymnScoreText', {}),
       hymnLyricSize: DB.read('hymnLyricSize', 'sm'),
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -16951,7 +17027,8 @@ const SettingsUI = {
           devotionNotes: 'obj', devotionPlan: 'obj', gratitude: 'obj', attend: 'obj',
           advent: 'obj', talent: 'obj', sermonTitles: 'obj', churchEvents: 'arr',
           churchNews: 'obj', wsDraft: 'obj',
-          hymnFav: 'arr', hymnRecent: 'arr', hymnLyrics: 'obj', hymnScore: 'obj', hymnLyricSize: 'str',
+          hymnFav: 'arr', hymnRecent: 'arr', hymnLyrics: 'obj', hymnScore: 'obj',
+          hymnScoreText: 'obj', hymnLyricSize: 'str',
         };
         let skipped = 0;
         Object.keys(SHAPE).forEach(k => {
@@ -17000,7 +17077,8 @@ const SettingsUI = {
       memory: {}, courseProgress: {}, sermonNotes: {}, courseActive: '', quizBest: 0, quizHistory: [],
       transcripts: [], nbProgress: {}, worshipSet: null, devotionNotes: {}, devotionPlan: null, gratitude: {}, attend: {}, advent: {},
       talent: {}, sermonTitles: {}, quickUse: {},
-      hymnFav: [], hymnRecent: [], hymnLyrics: {}, hymnScore: {}, hymnLyricSize: 'sm' };
+      hymnFav: [], hymnRecent: [], hymnLyrics: {}, hymnScore: {}, hymnScoreText: {}, hymnLyricSize: 'sm',
+      homeQuick: null };   // 56라운드: 초기화하면 홈 바로가기도 기본 5칸으로
     Object.keys(defaults).forEach(k => DB.saveNow(k, defaults[k]));
     DB.saveNow('settings', keep);
     Theme.apply(); Home.refresh(); if (window.Library) Library.refreshMy();
