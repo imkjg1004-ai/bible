@@ -12117,6 +12117,21 @@ const Hymnal = {
   },
   lyricKB() { return Math.round(this.lyricBytes() / 1024); },
   lyricCount() { return Object.keys(this.lyrics()).filter(k => this.exists(+k) && this.lyric(+k).trim()).length; },
+  /* 가사가 아직 없는 곡 — 넣는 동안 하나씩 훑을 수 있게 */
+  blankList() {
+    const out = [];
+    for (let n = 1; n <= 645; n++) if (!this.hasLyric(n)) out.push({ n, by: 'blank' });
+    return out;
+  },
+  /* 이 곡 다음으로 가사가 빈 곡 (끝까지 가면 처음으로 돌아온다). 다 찼으면 0 */
+  nextBlank(n) {
+    const start = this.exists(n) ? n : 0;
+    for (let i = 1; i <= 645; i++) {
+      const m = ((start - 1 + i) % 645) + 1;
+      if (!this.hasLyric(m)) return m;
+    }
+    return 0;
+  },
 
   /* ── 악보 사진 (한 곡에 한 장, 이 폰에만 저장) ───────── */
   scores() {
@@ -12302,6 +12317,7 @@ const Hymnal = {
     else if (this._tab === 'fav') list = fav.map(n => ({ n, by: 'fav' }));
     else if (this._tab === 'recent') list = rec.map(n => ({ n, by: 'recent' }));
     else if (this._tab === 'lyric') list = Object.keys(this.lyrics()).map(Number).filter(n => this.exists(n) && this.hasLyric(n)).sort((a, b) => a - b).map(n => ({ n, by: 'lyric' }));
+    else if (this._tab === 'blank') list = this.blankList();
     else for (let n = 1; n <= 645; n++) list.push({ n, by: 'all' });
 
     const shown = list.slice(0, this._limit);
@@ -12319,6 +12335,7 @@ const Hymnal = {
         ${chip('fav', '★ 즐겨찾기', this.favs().length)}
         ${chip('recent', '최근', rec.length)}
         ${chip('lyric', '가사 넣은 곡', this.lyricCount())}
+        ${chip('blank', '가사 빈 곡', 645 - this.lyricCount())}
       </div>
       <div id="hymnList">${this.rowsHTML(shown, list.length)}</div>
       ${tab === 'all' && !q ? '<div class="faint-sm" style="margin:10px 2px 0;line-height:1.7">첫소리만 쳐도 찾아요 — <b>ㄴㄱㅇ</b> → 나 같은 죄인 살리신</div>' : ''}
@@ -12542,6 +12559,7 @@ const Hymnal = {
     else if (this._tab === 'fav') list = this.favs().map(n => ({ n }));
     else if (this._tab === 'recent') list = this.recents().map(n => ({ n }));
     else if (this._tab === 'lyric') list = Object.keys(this.lyrics()).map(Number).filter(n => this.exists(n) && this.hasLyric(n)).sort((a, b) => a - b).map(n => ({ n }));
+    else if (this._tab === 'blank') list = this.blankList();
     else { list = []; for (let n = 1; n <= 645; n++) list.push({ n }); }
     box.innerHTML = this.rowsHTML(list.slice(0, this._limit), list.length);
     const chips = el.querySelectorAll('[data-htab]');
@@ -12764,12 +12782,13 @@ const Hymnal = {
     box.innerHTML = `
       <div class="sheet-label">${n}장 가사 — 붙여넣고 저장하세요</div>
       <textarea id="hymnText" class="hymn-text" rows="9" placeholder="1절 …&#10;2절 …&#10;(줄을 바꿔 그대로 붙여넣으면 그 모양대로 보입니다)">${esc(cur)}</textarea>
-      <div class="btn-row" style="margin-top:10px">
+      <button class="btn btn-gold wide sm" id="hymnTextNext" style="width:100%;margin-top:10px">저장하고 다음 곡 ▸</button>
+      <div class="btn-row" style="margin-top:8px">
         <button class="btn btn-ghost wide sm" id="hymnTextCancel">취소</button>
         ${cur ? '<button class="btn btn-ghost wide sm" id="hymnTextDel">지우기</button>' : ''}
-        <button class="btn btn-gold wide sm" id="hymnTextSave">저장</button>
+        <button class="btn btn-ghost wide sm" id="hymnTextSave">저장</button>
       </div>
-      <div class="my-tip" style="margin-top:8px">넣은 가사는 <b>이 폰에만</b> 저장되고, 백업 파일에도 함께 담깁니다.</div>`;
+      <div class="my-tip" style="margin-top:8px">넣은 가사는 <b>이 폰에만</b> 저장되고, 백업 파일에도 함께 담깁니다.<br>「저장하고 다음 곡」을 누르면 <b>가사가 빈 다음 곡</b>으로 넘어갑니다 — 여러 곡을 이어서 넣을 때 쓰세요.</div>`;
     const ta = box.querySelector('#hymnText');
     try { ta.focus(); } catch (e) { }
     box.querySelector('#hymnTextCancel').onclick = () => this.render();
@@ -12784,6 +12803,24 @@ const Hymnal = {
       this.setLyric(n, ta.value);
       App.toast(this.hasLyric(n) ? '가사를 저장했어요 ✓' : '가사를 비웠어요');
       this.render();
+    };
+    box.querySelector('#hymnTextNext').onclick = () => {
+      this.setLyric(n, ta.value);
+      const nx = this.nextBlank(n);
+      if (!nx) {
+        App.toast('가사가 다 찼어요 ✓');
+        this._view = 'detail';
+        this.render();
+        return;
+      }
+      App.toast(`${n}장 저장 ✓ 이제 ${nx}장`);
+      this._n = nx;
+      this._view = 'detail';
+      this.pushRecent(nx);
+      this.render();
+      this.editLyric(nx);
+      const sb = document.getElementById('sheetBody');
+      if (sb) sb.scrollTop = sb.scrollHeight;
     };
   },
 };
