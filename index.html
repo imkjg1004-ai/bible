@@ -2630,7 +2630,7 @@ stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5.
         <footer class="home-footer">
           <div>성경 본문 · 개역한글 (1961, 대한성서공회)</div>
           <div>논산한빛교회 · 충남 논산시 체육로 74 · 041-736-1457</div>
-          <div class="foot-dim">Soli Deo Gloria ✦ 한빛성경 v1.66</div>
+          <div class="foot-dim">Soli Deo Gloria ✦ 한빛성경 v1.67</div>
         </footer>
       </div>
     </section>
@@ -2697,10 +2697,6 @@ stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5.
           <button class="tool-btn" id="btnTimeline">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg>
             연대기
-          </button>
-          <button class="tool-btn" id="btnHymnal">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
-            찬송가
           </button>
           <button class="tool-btn" id="btnRandomVerse">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg>
@@ -3057,10 +3053,6 @@ stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M4 5.
     <button class="tab" data-tab="word">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4-4"/></svg>
       <span>말씀찾기</span>
-    </button>
-    <button class="tab tab-hymn" id="tabHymn" aria-haspopup="dialog" title="찬송가 645장">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/></svg>
-      <span>찬송가</span>
     </button>
     <button class="tab" data-tab="my">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
@@ -4304,7 +4296,6 @@ const QUICK_CATALOG = [
   { id: 'worship', t: '찬양 콘티', cls: 'q-gold', sub: () => '이번 주 순서', ic: '<path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>' },
   { id: 'advent', t: '성탄 대림절', cls: 'q-gold', sub: () => { try { if (Advent.isSeason()) return Advent.doneCount() + '/24 완료'; if (new Date().getMonth() === 11) return Advent.doneCount() ? '성탄 · ' + Advent.doneCount() + '/24' : '대림절 마침'; return '12월 1~24일'; } catch (e) { return '대림절'; } }, tip: () => { try { return '성탄 대림절 달력 · ' + Advent.summary(); } catch (e) { return '성탄 대림절 달력'; } }, ic: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>' },
   { id: 'wrapup', t: '신앙 결산', cls: 'q-gold', sub: () => { try { return String(WrapUp.YEAR) + '년'; } catch (e) { return '한 해'; } }, tip: () => { try { return WrapUp.YEAR + ' 신앙 결산 · ' + WrapUp.summary(); } catch (e) { return '신앙 결산'; } }, ic: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>' },
-  { id: 'hymn', t: '찬송가', cls: 'q-gold', sub: () => { try { const f = Hymnal.favs().length; return f ? f + '곡 즐겨찾기' : '645장 찾기'; } catch (e) { return '645장'; } }, ic: '<path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>' },
   { id: 'attendance', t: '예배 출석부', cls: 'q-gold', sub: () => { try { return Attendance.summary(); } catch (e) { return '이번 주'; } }, ic: '<path d="M12 3 4 6v6c0 4.4 3.4 7.6 8 9 4.6-1.4 8-4.6 8-9V6z"/><path d="M9 12l2 2 4-4"/>' },
   { id: 'bookinfo', t: '66권 개요', cls: 'q-blue', sub: () => '한눈에', ic: '<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H19"/>' }
 ];
@@ -4687,7 +4678,6 @@ const Home = {
     else if (q === 'transcribe') Transcribe.open();
     else if (q === 'newbeliever') NewBeliever.open();
     else if (q === 'worship') Worship.open();
-    else if (q === 'hymn') { if (window.Hymnal) Hymnal.open(); }
     else if (q === 'advent') { if (window.Advent) Advent.open(); }
     else if (q === 'wrapup') { if (window.WrapUp) WrapUp.open(); }
     else if (q === 'prayerletter') PrayerLetter.open();
@@ -6135,43 +6125,6 @@ const Word = {
         BookPicker.open({ b: bookOnly.id, mode: 'chapter', view: 'chapters' }, (p) => this.openChapter(p.b, p.c, p.v || 1));
       return;
     }
-    // 1-3) 찬송가 — 「찬송가 305」·「찬송 305」·「찬송가 나 같은 죄인」
-    const hy = this.hymnQuery(q);
-    if (hy) {
-      this.pushRecent(q);
-      this.activeTopic = null; this.renderChips(); this.renderRecent();
-      this.setBrowse(false);
-      head.hidden = true;
-      const rows = hy.rows;
-      if (hy.all) {
-        box.innerHTML = `
-          <button class="result-card press" data-hymn-list="1">
-            <div class="res-ref">찬송가 645장 <span class="res-ver">↗</span></div>
-            <div class="res-text">번호(305)나 제목으로 찾아 열 수 있어요 · 즐겨찾기와 최근 부른 찬송도 여기서</div>
-          </button>`;
-        box.querySelector('[data-hymn-list]').onclick = () => Hymnal.open();
-        return;
-      }
-      box.innerHTML = rows.length
-        ? rows.slice(0, 6).map(r => `
-          <button class="result-card press" data-hymn="${r.n}" style="margin-bottom:8px">
-            <div class="res-ref">찬송가 ${r.n}장 · ${esc(Hymnal.title(r.n))} <span class="res-ver">↗</span></div>
-            <div class="res-text">${Hymnal.hasLyric(r.n) ? esc(Hymnal.lyric(r.n).split('\n')[0].slice(0, 60)) : '눌러서 열기 · 가사를 넣어 두면 여기서 바로 보여요'}</div>
-          </button>`).join('')
-          + (rows.length > 6 ? `<button class="res-more" id="hymnAll" style="width:100%">찬송가에서 모두 보기 (${rows.length})</button>` : '')
-        : `<button class="result-card press" data-hymn-open="1">
-             <div class="res-ref">찬송가에서 찾기 <span class="res-ver">↗</span></div>
-             <div class="res-text">“${esc(hy.term)}”에 맞는 찬송을 찾지 못했어요 — 번호로 찾아보세요 (1~645장)</div>
-           </button>`;
-      box.querySelectorAll('[data-hymn]').forEach(b => b.onclick = () => {
-        if (window.Hymnal) Hymnal.open({ n: +b.dataset.hymn, q: q });
-      });
-      const all = box.querySelector('#hymnAll');
-      if (all) all.onclick = () => { if (window.Hymnal) Hymnal.open({ q: hy.term }); };
-      const op = box.querySelector('[data-hymn-open]');
-      if (op) op.onclick = () => { if (window.Hymnal) Hymnal.open({ q: hy.term }); };
-      return;
-    }
     // 2) 단어 검색
     const qn = q.replace(/\s+/g, '');
     const res = [];
@@ -6206,7 +6159,9 @@ const Word = {
   },
 
   /* 「찬송가 305」·「찬송 305」·「찬305」·「찬송가 나 같은 죄인」 → 찬송가 결과 */
+  /* 찬송가는 잠시 보류 — 검색 결과에 넣지 않는다 (57라운드) */
   hymnQuery(q) {
+    return null;
     if (!window.Hymnal) return null;
     /* 「찬송」 한 단어만 치면 성경 낱말 찾기 그대로 — 「찬송가」·「찬송 305」일 때만 찬송가로 */
     const t = String(q || '').trim();
@@ -11639,7 +11594,6 @@ const Worship = {
         <div id="wsRows">${this.renderRows(st.songs)}</div>
         <div class="btn-row" style="margin-top:6px">
           <button class="btn btn-ghost wide sm" id="wsAdd">+ 순서 추가</button>
-          <button class="btn btn-ghost wide sm" id="wsHymn">찬송가에서 고르기</button>
         </div>
         <div class="btn-row" style="margin-top:14px">
           <button class="btn btn-ghost wide" id="wsPrint">인쇄</button>
